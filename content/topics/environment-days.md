@@ -62,7 +62,7 @@
 - local_name: National Pollution Prevention Day
 - date: 12-02
 - rank: 1
-- source: https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/
+- source: https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/ retired=2026-12-04
 - source: https://chemicals.gov.in/bhopal-gas-leak-disaster
 - source: https://dfe.gov.in/uploads/documents/list-of-gazetted-holidays-2026.pdf
 
