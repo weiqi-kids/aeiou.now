@@ -25,6 +25,8 @@
 //   sites        最近一筆已滿 45 分鐘的 data/ commit **沒有綠燈的 CI run**,且七站 .build-id
 //                那一版比它舊超過 45 分鐘(CI 沒跑、卡住或失敗,線上停在舊版)
 //   local-quarantine  在地來源隔離名單非空(那幾筆地點／活動正在下架;update-local-data.mjs 寫的)
+//   local-event-gap:<city>  某市場沒有尚未結束的活動(check-data-completeness 只降級不擋,
+//                這裡逐市場送到 Slack;2026-12-03 雅加達活動全過期曾讓 hourly-export 整條停擺)
 //   readiness    gsc-topic-metrics 印出「需要決策」(通知,一週一次,不催)
 //
 // -- 它怎麼說話(只在狀態改變時)-------------------------------------------------
@@ -43,6 +45,7 @@ import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { ROOT, openDb, nowSec, log } from "./lib/aeiou-lib.mjs";
+import { describeEventGap, marketsWithoutActiveEvents } from "./lib/local-event-coverage.mjs";
 
 const argv = process.argv.slice(2);
 const DRY_RUN = argv.includes("--dry-run");
@@ -208,6 +211,15 @@ function checkQuarantine() {
   return { key: "local-quarantine", text: `${urls.length} 個在地來源核對失敗、隔離中(它們掛的地點／活動已下架):${list}` };
 }
 
+function checkEventGaps() {
+  // 讀 content/local-sample-data.json(update-local-data.mjs 每小時清掉過期活動後的那一份)。
+  const sample = JSON.parse(readFileSync(join(ROOT, "content", "local-sample-data.json"), "utf8"));
+  return marketsWithoutActiveEvents(sample).map((gap) => ({
+    key: `local-event-gap:${gap.city_code}`,
+    text: `在地活動缺口 ${gap.locale}／${gap.city_code}:${describeEventGap(gap)}`,
+  }));
+}
+
 function checkReadiness() {
   const logPath = join(ROOT, "logs", "gsc-topic-metrics.log");
   if (!existsSync(logPath)) return null;
@@ -275,6 +287,7 @@ run("branch", () => checkBranch());
 run("ci", () => checkCi());
 run("sites", () => checkSites(state));
 run("local-quarantine", () => checkQuarantine());
+run("local-event-gap", () => checkEventGaps());
 let dlqNew = null;
 try { dlqNew = checkDlq(db, state); } catch (error) { unknown.push(`dlq:${error.message}`); }
 let readiness = null;

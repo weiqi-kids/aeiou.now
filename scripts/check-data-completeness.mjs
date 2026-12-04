@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isTrendTopic } from "./lib/topics.mjs";
 import { CANONICAL_CATEGORIES, isCanonicalCategory } from "./lib/topics.mjs";
+import { describeEventGap, marketsWithoutActiveEvents } from "./lib/local-event-coverage.mjs";
 
 const ROOT = process.cwd().endsWith('/site') ? join(process.cwd(), '..') : process.cwd();
 const DATA = join(ROOT, 'data');
@@ -161,8 +162,11 @@ for (const event of sample?.events || []) {
 }
 for (const market of markets) {
   if (!(sample?.places || []).some((row) => row.city_code === market.city_code)) fail(`${market.locale}: 沒有 place`);
-  if (!(sample?.events || []).some((row) => row.city_code === market.city_code)) fail(`${market.locale}: 沒有 event`);
 }
+// 某市場沒有尚未結束的活動 → 只降級該市場(活動區塊不出)＋逐市場指名警示,不擋其他市場。
+// 判準與 Slack 出口見 scripts/lib/local-event-coverage.mjs、scripts/watchdog.mjs(local-event-gap)。
+const eventGaps = sample ? marketsWithoutActiveEvents(sample, process.env.AEIOU_TODAY || undefined) : [];
+for (const gap of eventGaps) console.log(`⚠ 活動降級:${describeEventGap(gap)}`);
 for (const [label, urls, kind] of [
   ['managed place', sample?.managed_place_source_urls || [], 'place'],
   ['managed event', sample?.managed_event_source_urls || [], 'event'],
@@ -196,4 +200,4 @@ if (errors.length) {
   for (const error of errors) console.error(`- ${error}`);
   process.exit(1);
 }
-console.log(`資料完整性守門通過：${activeTopics.length} Topic、${observanceCount} observance、${regionalNoteCount} regional notes、${sample.places.length} places、${sample.events.length} events、${sourceRows.length} sources。`);
+console.log(`資料完整性守門通過${eventGaps.length ? `(${eventGaps.length} 個市場活動降級:${eventGaps.map((g) => g.locale).join("、")})` : ""}：${activeTopics.length} Topic、${observanceCount} observance、${regionalNoteCount} regional notes、${sample.places.length} places、${sample.events.length} events、${sourceRows.length} sources。`);

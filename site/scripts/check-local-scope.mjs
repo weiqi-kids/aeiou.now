@@ -139,6 +139,15 @@ function assertSortPageScope(sort) {
     ? topicsWithPlacesByCity(marketCity)
     : topicsWithEventsByCity(marketCity);
   const expected = expectedCities.find((city) => city.city_code === marketCity);
+  // 代表城市這陣子沒有活動(2026-12-04):資料守門已把它當「該市場降級」而不是錯誤
+  // (scripts/lib/local-event-coverage.mjs),這一站的活動排序頁應該是空狀態。
+  // 這裡只驗它真的是空狀態、沒混進別的城市,不讓一個市場缺活動擋下這一站的部署。
+  if (sort === 'events' && !expected) {
+    if (cities.length > 0) fail(`${LOCALE}/topics/events 代表城市沒有活動,頁面卻出現城市分組：${cities.join(', ')}`);
+    if (!page.includes('class="sort-empty"')) fail(`${LOCALE}/topics/events 代表城市沒有活動,頁面卻沒有空狀態`);
+    console.warn(`⚠ ${LOCALE}/topics/events 代表城市 ${marketCity} 沒有活動,排序頁降級為空狀態`);
+    return;
+  }
   if (!expected) fail(`${LOCALE}/topics/${sort} 沒有代表城市資料：${marketCity}`);
   // nearby 是在地 Topic 入口，不允許回退成單一全域 Topic；這正是此前全域 topic_slug
   // 造成的回歸。events 至少要有一個可核對的 Topic，不能生成空白索引頁。
