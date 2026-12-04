@@ -343,14 +343,16 @@
       "date_range_end": null,
       "popularity_rank": 1,
       "source_ids": [
-        "src_2D510A55D579E0B53ACE53CB",
         "src_0CA0DCA8BEC69366E48B7787",
-        "src_F5046CF0B0C8BCC5BD283FFA"
+        "src_F5046CF0B0C8BCC5BD283FFA",
+        "src_2D510A55D579E0B53ACE53CB"
       ],
       "source_urls": [
-        "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/",
         "https://chemicals.gov.in/bhopal-gas-leak-disaster",
         "https://dfe.gov.in/uploads/documents/list-of-gazetted-holidays-2026.pdf"
+      ],
+      "retired_source_urls": [
+        "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/"
       ],
       "occurrences": [
         {
@@ -366,8 +368,10 @@
             "src_0CA0DCA8BEC69366E48B7787"
           ],
           "source_urls": [
-            "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/",
             "https://chemicals.gov.in/bhopal-gas-leak-disaster"
+          ],
+          "retired_source_urls": [
+            "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/"
           ]
         },
         {
@@ -383,8 +387,10 @@
             "src_0CA0DCA8BEC69366E48B7787"
           ],
           "source_urls": [
-            "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/",
             "https://chemicals.gov.in/bhopal-gas-leak-disaster"
+          ],
+          "retired_source_urls": [
+            "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/"
           ]
         },
         {
@@ -400,8 +406,10 @@
             "src_0CA0DCA8BEC69366E48B7787"
           ],
           "source_urls": [
-            "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/",
             "https://chemicals.gov.in/bhopal-gas-leak-disaster"
+          ],
+          "retired_source_urls": [
+            "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/"
           ]
         }
       ],
@@ -418,7 +426,6 @@
           "src_0CA0DCA8BEC69366E48B7787"
         ],
         "source_urls": [
-          "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/",
           "https://chemicals.gov.in/bhopal-gas-leak-disaster"
         ]
       }
@@ -926,7 +933,6 @@
     "https://www.mee.gov.cn/xxgk/hjyw/202306/t20230628_1034791.shtml",
     "https://chemicals.gov.in/bhopal-gas-leak-disaster",
     "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou/kaku.html",
-    "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/",
     "https://www.govinfo.gov/content/pkg/USCODE-2023-title36/html/USCODE-2023-title36-subtitleI-partA-chap1.htm",
     "https://www.planalto.gov.br/ccivil_03/decreto/Antigos/D55795.htm",
     "https://www.kehutanan.go.id/agenda/2025-11-28?selected=150",
@@ -948,6 +954,9 @@
     "https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2012/lei/l12633.htm",
     "https://dfe.gov.in/uploads/documents/list-of-gazetted-holidays-2026.pdf"
   ],
-  "content_updated_at": "2026-12-02T19:04:00.788Z",
-  "content_hash": "0e2099ccd7963a39778c93edf79f6c5d23747d27914dfafb280c961893b8f8f7"
+  "retired_source_urls": [
+    "https://envt.kerala.gov.in/events/event/national-pollution-prevention-day-december-2-theme-date/"
+  ],
+  "content_updated_at": "2026-12-04T09:36:43.446Z",
+  "content_hash": "daa5f51a26c3b0765c5d8e4d41ab878a2996beb7633a7a0ca7ffd071b01f2253"
 }
