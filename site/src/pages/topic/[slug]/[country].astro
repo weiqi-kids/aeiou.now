@@ -39,7 +39,7 @@ import { countryCellsFor } from '../../../lib/country-cells.mjs';
 import {
   countryPageHreflangLocales, countryPageLocales, isCountryPageIndexable,
 } from '../../../lib/indexability.mjs';
-import { holidayCellsFor } from '../../../lib/holidays.mjs';
+import { holidayCellsFor, holidayStatusOn } from '../../../lib/holidays.mjs';
 import { sortByOccurrenceStart } from '../../../lib/topic-dates.mjs';
 
 export function getStaticPaths() {
@@ -119,10 +119,24 @@ const localNames = isHomeMarket
 // 沒有冒號的標題原樣使用(六個 civic Topic 裡有兩個是沒有冒號的句子,那是 md 標題本身
 // 的問題,不在這裡用字串手術修 —— 已列進 docs/TODO.md)。
 const shortTopic = topicTitle.split(/[:：]/)[0].trim() || topicTitle;
-const countryTopic = `${label}${copy.colon}${shortTopic}`;
+const countryTopic = `${label}${copy.countryTopicSep ?? copy.colon}${shortTopic}`;
 const lead = localNames.length > 0 ? localNames.join(copy.listSep) : countryTopic;
+// 放不放假(2026-12-05):`台湾放国庆吗`、`巴西教师节`這類查詢要的答案是「那天放不放假」,
+// 原本 title 與 description 只給日期。身分由年度假日表查出(lib/holidays.mjs 的
+// holidayStatusOn),標籤沿用假日總表的 holidays.status_*,這裡不寫任何文案。
+// 判不出來(表不完整、只有特定身分放)就不印。同一國多個 observance 身分不一致時,
+// title 不印(一個標籤講不完),description 逐段附在各自的日期後面。
+const statusOf = (observance) => holidayStatusOn(code, observance.next_occurrence?.starts_on);
+const statusLabel = (status) => (status ? t(`holidays.status_${status}`) : null);
+const datedStatuses = orderedObservances
+  .filter((o) => o.next_occurrence?.starts_on)
+  .map(statusOf);
+const titleStatus = datedStatuses.length > 0 && datedStatuses.every((s) => s && s === datedStatuses[0])
+  ? statusLabel(datedStatuses[0])
+  : null;
 const pageTitle = [
   year ? `${lead} ${year}` : lead,
+  ...(titleStatus ? [titleStatus] : []),
   ...(lead === countryTopic ? [] : [countryTopic]),
   SITE_NAME,
 ].join(copy.titleSep);
@@ -159,7 +173,9 @@ const dateSummary = orderedObservances
   .map(({ observance, date }) => {
     // 多個 observance 必須帶當地叫法，否則「兩段日期」無法對回哪個節次。
     const name = orderedObservances.length > 1 ? metaLocalName(observance.local_name) : null;
-    return name ? `${name}${copy.colon}${date}` : date;
+    const status = statusLabel(statusOf(observance));
+    const dated = status ? `${date}${copy.parenOpen}${status}${copy.parenClose}` : date;
+    return name ? `${name}${copy.colon}${dated}` : dated;
   })
   .join(copy.itemSep);
 const dateAnswer = dateSummary ? `${lead}${copy.colon}${dateSummary}${copy.endMark}` : null;

@@ -49,7 +49,7 @@ import { isTrendTopic } from '../../lib/topic-status.mjs';
 import { countryCellsFor } from '../../lib/country-cells.mjs';
 import { occurrenceDistance } from '../../lib/occurrence.mjs';
 import { questionTopicCells, featuredQuestion } from '../../lib/questions-data.mjs';
-import { holidayCellsFor } from '../../lib/holidays.mjs';
+import { holidayCellsFor, holidayStatusOn } from '../../lib/holidays.mjs';
 import {
   listTopicIds, getTopicBundle, placesForTopic, eventsForTopic, countryName,
   observancesForFacts, customsText, dateRuleText, regionalNotesForFacts, regionalNoteText,
@@ -476,7 +476,18 @@ const dateSentence = dateAnswer.length > 0
 // lead 那一格沒有敘述時才退回日期開頭(舊行為),不讓守門條件落空。
 // 沒有 next_occurrence 的 Topic(長青型、制度型)拿不到日期 → withLeadDate 原樣回傳,
 // 行為與 2026-08-25 完全一樣。**沒資料時的行為必須是舊行為。**
-const homeLead = withLeadDate(countrySentence(leadCountryEntry), occurrenceDateText(leadCountryEntry))
+// 括號裡的日期後面再接「放不放假」(2026-12-05)。`父亲节是否放假` 在 cn 站排 7.4 名、
+// 47 曝光 0 點擊:摘要給了日期,沒給讀者問的那件事。身分由年度假日表查出
+// (lib/holidays.mjs 的 holidayStatusOn),標籤沿用假日總表的 holidays.status_*;
+// 判不出來就只有日期,與先前一樣。
+const leadStatus = leadCountryEntry?.kind === 'observance'
+  ? holidayStatusOn(leadCountryEntry.country_code, leadCountryEntry.next_occurrence?.starts_on)
+  : null;
+const leadDateText = occurrenceDateText(leadCountryEntry);
+const leadDateWithStatus = leadDateText && leadStatus
+  ? `${leadDateText}${copy.itemSep}${t(`holidays.status_${leadStatus}`)}`
+  : leadDateText;
+const homeLead = withLeadDate(countrySentence(leadCountryEntry), leadDateWithStatus)
   || dateSentence;
 const metaDescription = compactDescription([
   homeLead,

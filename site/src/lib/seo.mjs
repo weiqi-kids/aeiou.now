@@ -65,6 +65,9 @@ export const SEO_COPY = {
     practiceSuffix: '{count} 國怎麼做、差在哪',
     // 標點是語系的一部分:英文站不該印出「、」「。」「｜」。
     colon: '：',
+    // 逐國頁「國名+Topic」的接法(2026-12-05):中文的查詢是連著打的(`台湾国庆日`、`巴西教师节`),
+    // 中間夾冒號會讓 title 與查詢對不上。沒有這一欄的語系退回 colon。
+    countryTopicSep: '',
     listSep: '、', itemSep: '；', endMark: '。', titleSep: '｜',
     // 括號也是標點(2026-08-26,與上面 colon／listSep 同一類,不是文案):
     // CJK 用全形（）,拉丁語系用半形 ( ) 且前面帶一個空格。
@@ -114,6 +117,7 @@ export const SEO_COPY = {
     ruleSuffix: '{count} 国怎么规定、差在哪',
     practiceSuffix: '{count} 国怎么做、差在哪',
     colon: '：',
+    countryTopicSep: '',
     listSep: '、', itemSep: '；', endMark: '。', titleSep: '｜',
     parenOpen: '（', parenClose: '）',
     descVisible: 45,

@@ -201,3 +201,38 @@ export function topicsByDate(code, year) {
   }
   return out;
 }
+
+/**
+ * 某一國某一天在年度假日表裡是什麼身分(2026-12-05)。
+ * 回 'statutory' | 'discretionary' | 'commemorative' | 'none',判不出來回 null。
+ *
+ * 為什麼要有:「父親節放假嗎」「巴西教師節放假嗎」這一類查詢,Topic 頁與逐國頁的
+ * title/description 只給日期、不給答案。答案就在 data/holidays/<CC>.json 裡,
+ * 這支把它查出來,頁面只負責印 holidays.status_* 的標籤,文字不經手寫。
+ *
+ * 比對同時看實際放假日(dates)與名目日(nominal_dates):美國 2027 的獨立紀念日
+ * 名目是 07-04、實際補在 07-05,只看 dates 會把國慶判成「不是假日」。
+ *
+ * 判不出來就回 null,頁面什麼都不印:
+ *  ① 那一年的表不到 MIN_HOLIDAY_ROWS 列 = 表可能沒抄完,
+ *     「表裡沒有」不能推成「不放假」。
+ *  ② 對上的列全是特定身分才放(scope=group)、只放半天或標了非全國 —— 一個標籤講不完。
+ */
+export function holidayStatusOn(code, iso) {
+  if (!code || !iso) return null;
+  const year = String(iso).slice(0, 4);
+  if (holidaysFor(code, year).length < MIN_HOLIDAY_ROWS) return null;
+  const cal = holidayCalendar(code);
+  const hits = (cal?.holidays || []).filter((h) => {
+    const start = h?.dates?.[year];
+    const end = h?.ends_on?.[year] || start;
+    if (start && start <= iso && iso <= end) return true;
+    return h?.nominal_dates?.[year] === iso;
+  });
+  if (hits.length === 0) return 'none';
+  const plain = hits.filter((h) => h.scope !== 'group' && !h.partial_day && h.nationwide !== false);
+  for (const status of ['statutory', 'discretionary', 'commemorative']) {
+    if (plain.some((h) => h.status === status)) return status;
+  }
+  return null;
+}
