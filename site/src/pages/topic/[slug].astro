@@ -50,6 +50,7 @@ import { countryCellsFor } from '../../lib/country-cells.mjs';
 import { occurrenceDistance } from '../../lib/occurrence.mjs';
 import { questionTopicCells, featuredQuestion } from '../../lib/questions-data.mjs';
 import { holidayCellsFor, holidayStatusOn } from '../../lib/holidays.mjs';
+import { isSeoHoldout } from '../../lib/seo-holdout.mjs';
 import {
   listTopicIds, getTopicBundle, placesForTopic, eventsForTopic, countryName,
   observancesForFacts, customsText, dateRuleText, regionalNotesForFacts, regionalNoteText,
@@ -480,7 +481,8 @@ const dateSentence = dateAnswer.length > 0
 // 47 曝光 0 點擊:摘要給了日期,沒給讀者問的那件事。身分由年度假日表查出
 // (lib/holidays.mjs 的 holidayStatusOn),標籤沿用假日總表的 holidays.status_*;
 // 判不出來就只有日期,與先前一樣。
-const leadStatus = leadCountryEntry?.kind === 'observance'
+// 被 seo-ops 實驗占用的頁不加(見 lib/seo-holdout.mjs)。
+const leadStatus = leadCountryEntry?.kind === 'observance' && !isSeoHoldout(`topic/${facts.slug}`)
   ? holidayStatusOn(leadCountryEntry.country_code, leadCountryEntry.next_occurrence?.starts_on)
   : null;
 const leadDateText = occurrenceDateText(leadCountryEntry);

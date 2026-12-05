@@ -40,6 +40,7 @@ import {
   countryPageHreflangLocales, countryPageLocales, isCountryPageIndexable,
 } from '../../../lib/indexability.mjs';
 import { holidayCellsFor, holidayStatusOn } from '../../../lib/holidays.mjs';
+import { isSeoHoldout } from '../../../lib/seo-holdout.mjs';
 import { sortByOccurrenceStart } from '../../../lib/topic-dates.mjs';
 
 export function getStaticPaths() {
@@ -119,14 +120,16 @@ const localNames = isHomeMarket
 // 沒有冒號的標題原樣使用(六個 civic Topic 裡有兩個是沒有冒號的句子,那是 md 標題本身
 // 的問題,不在這裡用字串手術修 —— 已列進 docs/TODO.md)。
 const shortTopic = topicTitle.split(/[:：]/)[0].trim() || topicTitle;
-const countryTopic = `${label}${copy.countryTopicSep ?? copy.colon}${shortTopic}`;
+// 被 seo-ops 實驗占用的頁維持改動前的寫法(見 lib/seo-holdout.mjs)。
+const holdout = isSeoHoldout(`topic/${facts.slug}/${code.toLowerCase()}`);
+const countryTopic = `${label}${holdout ? copy.colon : (copy.countryTopicSep ?? copy.colon)}${shortTopic}`;
 const lead = localNames.length > 0 ? localNames.join(copy.listSep) : countryTopic;
 // 放不放假(2026-12-05):`台湾放国庆吗`、`巴西教师节`這類查詢要的答案是「那天放不放假」,
 // 原本 title 與 description 只給日期。身分由年度假日表查出(lib/holidays.mjs 的
 // holidayStatusOn),標籤沿用假日總表的 holidays.status_*,這裡不寫任何文案。
 // 判不出來(表不完整、只有特定身分放)就不印。同一國多個 observance 身分不一致時,
 // title 不印(一個標籤講不完),description 逐段附在各自的日期後面。
-const statusOf = (observance) => holidayStatusOn(code, observance.next_occurrence?.starts_on);
+const statusOf = (observance) => (holdout ? null : holidayStatusOn(code, observance.next_occurrence?.starts_on));
 const statusLabel = (status) => (status ? t(`holidays.status_${status}`) : null);
 const datedStatuses = orderedObservances
   .filter((o) => o.next_occurrence?.starts_on)
