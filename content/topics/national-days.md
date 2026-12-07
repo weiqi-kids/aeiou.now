@@ -16,6 +16,8 @@
 - local_name: 国庆节
 - date: 10-01
 - rank: 1
+- source: https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html
+- source: https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html
 - source: https://big5.www.gov.cn/gate/big5/www.gov.cn/zhengce/jiedu/tujie/202411/content_6986437.htm
 
 ## observance ID independence-day
@@ -60,7 +62,7 @@
 ### customs BR independence-day
 巴西的獨立日在九月七日，紀念一八二二年這一天的獨立宣告，並由《六六二號法》列為全國假日。它的特殊之處在於過程：巴西的獨立是由葡萄牙王儲宣告的，之後成立的是帝國而不是共和國——所以九月七日紀念的是脫離殖民母國，但當時建立的政體與今天並不相同。
 ### customs CN national-day
-中國大陸的國慶節在十月一日，紀念一九四九年這一天中華人民共和國成立。《全國年節及紀念日放假辦法》給它三天，實務上再用調休拼成七天左右的「黃金週」，是全年最大的旅遊與消費檔期之一。十週年、七十週年這類整數年會有閱兵，非整數年則以各地活動為主。
+中國大陸的國慶節在十月一日，紀念一九四九年這一天中華人民共和國成立。《全國年節及紀念日放假辦法》給它三天，實務上再用調休拼成七天左右的「黃金週」，是全年最大的旅遊與消費檔期之一。十週年、七十週年這類整數年會有閱兵，非整數年則以各地活動為主。法定的三天寫明是十月一日至三日。二○二六年國務院辦公廳的通知把假期排成十月一日（週四）到七日（週三）共七天，九月二十日（週日）與十月十日（週六）兩天照常上班。放假辦法另有兩條決定這七天怎麼來：第六條規定全體公民放假的假日遇到週六、週日，要在工作日補假；第七條是二○二五年起施行的新條文，允許統一安排調休，並寫明除個別特殊情形外，法定節假日假期前後連續工作一般不超過六天。每一年實際放哪幾天、哪幾天補班，都以國務院辦公廳當年的通知為準。
 ### customs ID independence-day
 印尼的獨立紀念日在八月十七日，紀念一九四五年的獨立宣言（Proklamasi）。它是全國最重要的公共節日之一，各級學校與機關舉行升旗典禮，社區則辦 lomba 17-an——爬檳榔油桿、吃仙貝比賽等鄰里競賽，把國家紀念日變成整條街的活動。這種「紀念日等於社區遊戲日」的規模，在七個地方裡是獨有的。
 ### customs IN independence-day
@@ -82,7 +84,7 @@ National Days, National Day, Independence Day, Republic Day
 ### customs BR independence-day
 Brazil's Independence Day is 7 September, marking the declaration of independence on that date in 1822, and it is a national holiday under Law 662. What makes it distinctive is the process: Brazilian independence was declared by the Portuguese heir apparent, and what followed was an empire rather than a republic — so 7 September commemorates the break with the colonial metropolis, while the form of state established then is not the one in place today.
 ### customs CN national-day
-Mainland China's National Day is 1 October, marking the founding of the People's Republic on that date in 1949. The national holiday regulation gives it three days, and shifted workdays are then used to build a run of about a week — the 'Golden Week' that is one of the largest travel and spending windows of the year. Round anniversaries such as the tenth or seventieth bring a military parade; other years are marked mainly by local events.
+Mainland China's National Day is 1 October, marking the founding of the People's Republic on that date in 1949. The national holiday regulation gives it three days, and shifted workdays are then used to build a run of about a week — the 'Golden Week' that is one of the largest travel and spending windows of the year. Round anniversaries such as the tenth or seventieth bring a military parade; other years are marked mainly by local events. The three statutory days are spelled out as 1–3 October. For 2026 the General Office of the State Council set the break at seven days, Thursday 1 October to Wednesday 7 October, with Sunday 20 September and Saturday 10 October worked as normal days. Two other articles of the regulation explain where the seven days come from: Article 6 says a holiday for all citizens that lands on a Saturday or Sunday must be made up on a working day, and Article 7, in force since 2025, allows workdays to be shifted into one block while stating that, barring special cases, people should generally not work more than six days in a row before or after a statutory holiday. Which days are off and which are worked in a given year is fixed by that year's General Office notice.
 ### customs ID independence-day
 Indonesia's Independence Day is 17 August, marking the Proclamation of 1945. It is among the most important public days of the year: schools and government offices hold flag ceremonies, while neighbourhoods run the lomba 17-an — greased-pole climbing, cracker-eating races and other street contests that turn a national commemoration into a whole-street event. That scale of 'commemoration equals neighbourhood games day' is unique among these seven places.
 ### customs IN independence-day
@@ -104,7 +106,7 @@ Independence Day in the United States is 4 July, marking the adoption of the Dec
 ### customs BR independence-day
 ブラジルの独立記念日は9月7日で、1822年のこの日の独立宣言を記念し、662号法により国の祝日とされている。特徴的なのはその経緯だ。ブラジルの独立はポルトガルの王太子によって宣言され、その後に成立したのは共和国ではなく帝国だった。つまり9月7日が記念しているのは宗主国からの離脱であり、当時樹立された政体は今日のものとは異なる。
 ### customs CN national-day
-中国大陸の国慶節は10月1日で、1949年のこの日の中華人民共和国成立を記念する。全国年節及紀念日放假辦法は3日を与え、実際には振替出勤を組み合わせて一週間ほどの「ゴールデンウィーク」に仕立てる。年間で最大級の旅行と消費の時期の一つである。10周年、70周年といった節目の年には軍事パレードが行われ、そうでない年は各地の行事が中心になる。
+中国大陸の国慶節は10月1日で、1949年のこの日の中華人民共和国成立を記念する。全国年節及紀念日放假辦法は3日を与え、実際には振替出勤を組み合わせて一週間ほどの「ゴールデンウィーク」に仕立てる。年間で最大級の旅行と消費の時期の一つである。10周年、70周年といった節目の年には軍事パレードが行われ、そうでない年は各地の行事が中心になる。法定の3日は10月1日から3日と明記されている。2026年は国務院弁公庁の通知により、10月1日（木）から7日（水）までの7連休となり、9月20日（日）と10月10日（土）は出勤日になる。7日間の内訳を決めているのは放假辦法の別の2条である。第6条は、全国民の休日が土曜・日曜に重なった場合は平日に振り替えると定める。第7条は2025年に施行された新しい条文で、振替出勤による連休の編成を認めたうえで、特別な事情を除き、法定休日の前後の連続勤務は原則6日を超えないとしている。どの日が休みでどの日が出勤になるかは、毎年の国務院弁公庁の通知で決まる。
 ### customs ID independence-day
 インドネシアの独立記念日は8月17日で、1945年の独立宣言（プロクラマシ）を記念する。年間で最も重要な公的な日の一つであり、学校や官公庁では国旗掲揚式が行われ、地域ではlomba 17-an——油を塗った竿登り、クルプック早食いなどの町内競技が開かれ、国家の記念日が通り全体の催しに変わる。「記念日イコール町内の遊びの日」というこの規模は、七つの中で独特である。
 ### customs IN independence-day
@@ -126,7 +128,7 @@ Independence Day in the United States is 4 July, marking the adoption of the Dec
 ### customs BR independence-day
 巴西的独立日在9月7日，纪念1822年这一天的独立宣告，并由第662号法列为全国假日。它的特殊之处在于过程：巴西的独立是由葡萄牙王储宣告的，之后成立的是帝国而不是共和国——所以9月7日纪念的是脱离殖民母国，但当时建立的政体与今天并不相同。
 ### customs CN national-day
-中国大陆的国庆节在10月1日，纪念1949年这一天中华人民共和国成立。《全国年节及纪念日放假办法》给它三天，实务上再用调休拼成七天左右的“黄金周”，是全年最大的旅游与消费档期之一。十周年、七十周年这类整数年会有阅兵，非整数年则以各地活动为主。
+中国大陆的国庆节在10月1日，纪念1949年这一天中华人民共和国成立。《全国年节及纪念日放假办法》给它三天，实务上再用调休拼成七天左右的“黄金周”，是全年最大的旅游与消费档期之一。十周年、七十周年这类整数年会有阅兵，非整数年则以各地活动为主。法定的三天写明是10月1日至3日。2026年国务院办公厅的通知把假期排成10月1日（周四）至7日（周三）共7天，9月20日（周日）和10月10日（周六）上班。放假办法另有两条决定这七天怎么来：第六条规定全体公民放假的假日适逢周六、周日，应当在工作日补假；第七条是2025年起施行的新条文，允许统一安排放假调休，并写明除个别特殊情形外，法定节假日假期前后连续工作一般不超过6天。每年具体放哪几天、哪几天上班，以国务院办公厅当年的通知为准。
 ### customs ID independence-day
 印度尼西亚的独立纪念日在8月17日，纪念1945年的独立宣言（Proklamasi）。它是全国最重要的公共节日之一，各级学校与机关举行升旗典礼，社区则办 lomba 17-an——爬槟榔油杆、吃仙贝比赛等邻里竞赛，把国家纪念日变成整条街的活动。这种“纪念日等于社区游戏日”的规模，在七个地方里是独有的。
 ### customs IN independence-day
@@ -148,7 +150,7 @@ Independence Day in the United States is 4 July, marking the adoption of the Dec
 ### customs BR independence-day
 ब्राज़ील का स्वतंत्रता दिवस 7 सितंबर है, जो 1822 में इसी तिथि की स्वतंत्रता-घोषणा को चिह्नित करता है और क़ानून 662 के तहत राष्ट्रीय अवकाश है। इसकी विशेषता प्रक्रिया में है: ब्राज़ील की स्वतंत्रता पुर्तगाली युवराज ने घोषित की थी, और उसके बाद जो बना वह गणराज्य नहीं, साम्राज्य था — यानी 7 सितंबर औपनिवेशिक महानगर से अलगाव को याद करता है, जबकि तब स्थापित शासन-रूप आज वाला नहीं है।
 ### customs CN national-day
-मुख्यभूमि चीन का राष्ट्रीय दिवस 1 अक्टूबर है, जो 1949 में इसी तिथि को जनवादी गणराज्य की स्थापना को चिह्नित करता है। राष्ट्रीय अवकाश नियम इसे तीन दिन देता है, और फिर कार्यदिवसों की अदला-बदली से लगभग एक सप्ताह का सिलसिला बनता है — वह 'गोल्डन वीक' जो वर्ष की सबसे बड़ी यात्रा और उपभोग अवधियों में है। दसवीं या सत्तरवीं जैसी वर्षगाँठों पर सैन्य परेड होती है; अन्य वर्षों में मुख्यतः स्थानीय आयोजन।
+मुख्यभूमि चीन का राष्ट्रीय दिवस 1 अक्टूबर है, जो 1949 में इसी तिथि को जनवादी गणराज्य की स्थापना को चिह्नित करता है। राष्ट्रीय अवकाश नियम इसे तीन दिन देता है, और फिर कार्यदिवसों की अदला-बदली से लगभग एक सप्ताह का सिलसिला बनता है — वह 'गोल्डन वीक' जो वर्ष की सबसे बड़ी यात्रा और उपभोग अवधियों में है। दसवीं या सत्तरवीं जैसी वर्षगाँठों पर सैन्य परेड होती है; अन्य वर्षों में मुख्यतः स्थानीय आयोजन। तीन वैधानिक दिन 1 से 3 अक्टूबर लिखे गए हैं। 2026 के लिए राज्य परिषद के सामान्य कार्यालय की सूचना ने छुट्टी को गुरुवार 1 अक्टूबर से बुधवार 7 अक्टूबर तक सात दिन का रखा है, और रविवार 20 सितंबर तथा शनिवार 10 अक्टूबर को काम का दिन बनाया है। सात दिन कैसे बनते हैं, यह नियम के दो और अनुच्छेद तय करते हैं: अनुच्छेद 6 के अनुसार सभी नागरिकों की छुट्टी शनिवार या रविवार को पड़े तो उसकी भरपाई किसी कार्यदिवस पर होगी; अनुच्छेद 7, जो 2025 से लागू है, कार्यदिवसों की अदला-बदली की अनुमति देता है और कहता है कि विशेष स्थितियों को छोड़कर वैधानिक छुट्टी से पहले या बाद में लगातार काम सामान्यतः छह दिन से अधिक नहीं होना चाहिए। किसी वर्ष में कौन-से दिन छुट्टी और कौन-से दिन काम के होंगे, यह उस वर्ष की सूचना से तय होता है।
 ### customs ID independence-day
 इंडोनेशिया का स्वतंत्रता दिवस 17 अगस्त है, जो 1945 की उद्घोषणा को चिह्नित करता है। यह वर्ष के सबसे महत्वपूर्ण सार्वजनिक दिनों में है: विद्यालय और सरकारी कार्यालय ध्वजारोहण करते हैं, जबकि मोहल्ले lomba 17-an चलाते हैं — तेल लगे खंभे पर चढ़ना, क्रैकर खाने की दौड़ और अन्य गली-प्रतियोगिताएँ, जो राष्ट्रीय स्मरण को पूरी गली के आयोजन में बदल देती हैं। 'स्मरण यानी मोहल्ले का खेल दिवस' का यह पैमाना इन सात में अनूठा है।
 ### customs IN independence-day
@@ -170,7 +172,7 @@ Hari Nasional, Hari Kemerdekaan
 ### customs BR independence-day
 Hari Kemerdekaan Brasil jatuh 7 September, menandai proklamasi kemerdekaan pada tanggal itu tahun 1822, dan menjadi hari libur nasional menurut Undang-Undang 662. Yang membuatnya khas adalah prosesnya: kemerdekaan Brasil diproklamasikan oleh putra mahkota Portugal, dan yang lahir sesudahnya adalah kekaisaran, bukan republik — jadi 7 September memperingati putusnya hubungan dengan negeri induk kolonial, sementara bentuk negara yang berdiri saat itu bukan yang berlaku hari ini.
 ### customs CN national-day
-Hari Nasional Tiongkok daratan jatuh 1 Oktober, menandai berdirinya Republik Rakyat pada tanggal itu tahun 1949. Aturan hari libur nasional memberinya tiga hari, lalu tukar hari kerja dipakai untuk merangkai sekitar sepekan — 'Golden Week' yang menjadi salah satu jendela perjalanan dan belanja terbesar sepanjang tahun. Peringatan bulat seperti ke-10 atau ke-70 menghadirkan parade militer; tahun-tahun lain ditandai terutama oleh acara setempat.
+Hari Nasional Tiongkok daratan jatuh 1 Oktober, menandai berdirinya Republik Rakyat pada tanggal itu tahun 1949. Aturan hari libur nasional memberinya tiga hari, lalu tukar hari kerja dipakai untuk merangkai sekitar sepekan — 'Golden Week' yang menjadi salah satu jendela perjalanan dan belanja terbesar sepanjang tahun. Peringatan bulat seperti ke-10 atau ke-70 menghadirkan parade militer; tahun-tahun lain ditandai terutama oleh acara setempat. Tiga hari libur resminya tertulis 1–3 Oktober. Untuk 2026, pemberitahuan Kantor Umum Dewan Negara menetapkan libur tujuh hari, Kamis 1 Oktober sampai Rabu 7 Oktober, dengan Minggu 20 September dan Sabtu 10 Oktober menjadi hari kerja. Dua pasal lain dalam aturan itu menjelaskan asal tujuh hari tersebut: Pasal 6 menyatakan libur untuk semua warga yang jatuh pada Sabtu atau Minggu harus diganti pada hari kerja, sedangkan Pasal 7, yang berlaku sejak 2025, mengizinkan tukar hari kerja dan menyebut bahwa, kecuali dalam keadaan khusus, masa kerja berturut-turut sebelum atau sesudah libur resmi umumnya tidak lebih dari enam hari. Hari mana yang libur dan hari mana yang masuk kerja pada suatu tahun ditentukan oleh pemberitahuan tahun itu.
 ### customs ID independence-day
 Hari Kemerdekaan Indonesia jatuh 17 Agustus, menandai Proklamasi 1945. Ia termasuk hari publik terpenting sepanjang tahun: sekolah dan kantor pemerintah menggelar upacara bendera, sementara kampung-kampung menyelenggarakan lomba 17-an — panjat pinang, lomba makan kerupuk, dan aneka lomba jalanan lain yang mengubah peringatan kenegaraan menjadi acara satu gang penuh. Skala 'peringatan sama dengan hari lomba kampung' seperti ini unik di antara tujuh tempat ini.
 ### customs IN independence-day
@@ -192,7 +194,7 @@ Dias Nacionais, Dia Nacional, Independência
 ### customs BR independence-day
 O Dia da Independência do Brasil é 7 de setembro, marcando a declaração de independência nessa data, em 1822, e é feriado nacional pela Lei 662. O que o distingue é o processo: a independência brasileira foi declarada pelo herdeiro do trono português, e o que veio em seguida foi um império, não uma república — então 7 de setembro comemora a ruptura com a metrópole colonial, enquanto a forma de Estado então instituída não é a de hoje.
 ### customs CN national-day
-O Dia Nacional da China continental é 1º de outubro, marcando a fundação da República Popular naquela data, em 1949. A norma nacional de feriados lhe dá três dias, e trocas de dias úteis são então usadas para montar cerca de uma semana — a 'Golden Week', uma das maiores janelas de viagem e consumo do ano. Aniversários redondos, como o décimo ou o septuagésimo, trazem desfile militar; nos demais anos predominam eventos locais.
+O Dia Nacional da China continental é 1º de outubro, marcando a fundação da República Popular naquela data, em 1949. A norma nacional de feriados lhe dá três dias, e trocas de dias úteis são então usadas para montar cerca de uma semana — a 'Golden Week', uma das maiores janelas de viagem e consumo do ano. Aniversários redondos, como o décimo ou o septuagésimo, trazem desfile militar; nos demais anos predominam eventos locais. Os três dias legais estão fixados como 1º a 3 de outubro. Para 2026, o aviso do Gabinete Geral do Conselho de Estado definiu sete dias de folga, de quinta-feira, 1º de outubro, a quarta-feira, 7 de outubro, com expediente normal no domingo, 20 de setembro, e no sábado, 10 de outubro. Dois outros artigos da norma explicam de onde vêm os sete dias: o artigo 6º determina que o feriado de todos os cidadãos que cair em sábado ou domingo seja compensado em dia útil; o artigo 7º, em vigor desde 2025, permite a troca de dias úteis e estabelece que, salvo casos especiais, não se deve em geral trabalhar mais de seis dias seguidos antes ou depois de um feriado legal. Os dias de folga e os de expediente de cada ano são definidos pelo aviso daquele ano.
 ### customs ID independence-day
 O Dia da Independência da Indonésia é 17 de agosto, marcando a Proclamação de 1945. Está entre os dias públicos mais importantes do ano: escolas e repartições fazem cerimônia de bandeira, enquanto os bairros realizam as lomba 17-an — subida no pau de sebo, corrida de comer biscoito e outras disputas de rua que transformam uma comemoração nacional em um evento de quarteirão inteiro. Essa escala de 'comemoração igual a dia de brincadeiras do bairro' é única entre estes sete lugares.
 ### customs IN independence-day

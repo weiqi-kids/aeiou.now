@@ -50,7 +50,7 @@ import { countryCellsFor } from '../../lib/country-cells.mjs';
 import { occurrenceDistance } from '../../lib/occurrence.mjs';
 import { questionTopicCells, featuredQuestion } from '../../lib/questions-data.mjs';
 import { holidayCellsFor, holidayStatusOn } from '../../lib/holidays.mjs';
-import { isSeoHoldout } from '../../lib/seo-holdout.mjs';
+import { isSeoHoldout, holidayLinksEnabled } from '../../lib/seo-holdout.mjs';
 import {
   listTopicIds, getTopicBundle, placesForTopic, eventsForTopic, countryName,
   observancesForFacts, customsText, dateRuleText, regionalNotesForFacts, regionalNoteText,
@@ -471,6 +471,22 @@ const leadCalendarHref = leadCountryEntry && leadCalendarYear
   && holidayCellsFor(leadCountryEntry.country_code).includes(leadCalendarYear)
   ? withBase(`holidays/${leadCountryEntry.country_code.toLowerCase()}/${leadCalendarYear}/`)
   : null;
+// 🌎 逐國區塊的假日總表入口(2026-12-07)。原本整頁只有 lead 那一國有一個連結(上面那個);
+// 其他國家的那一天如果**真的列在該國年度假日表裡**(holidayStatusOn 查得到身分,不是 'none'),
+// 就在那一國的來源列旁邊接到 /holidays/<cc>/<年>/。對不上日期的國家不放 —— 那一頁答不了這一格的問題。
+// 與 lead 連結同一個網址時不重複放。只上 zh-TW、避開實驗占用頁(lib/seo-holdout.mjs)。
+const holidayLinksOn = holidayLinksEnabled(`topic/${facts.slug}`);
+const countryHolidayLink = (country) => {
+  if (!holidayLinksOn || !country?.country_code) return null;
+  const iso = country.next_occurrence?.starts_on;
+  const year = iso?.slice(0, 4);
+  if (!year || !holidayCellsFor(country.country_code).includes(year)) return null;
+  const status = holidayStatusOn(country.country_code, iso);
+  if (!status || status === 'none') return null;
+  const href = withBase(`holidays/${country.country_code.toLowerCase()}/${year}/`);
+  if (href === leadCalendarHref) return null;
+  return { href, label: fillTemplate(t('holidays.heading'), { year, country: countryName(country.country_code) }) };
+};
 const dateSentence = dateAnswer.length > 0
   ? `${dateAnswer.slice(0, 2).join(copy.listSep)}${copy.endMark}`
   : null;
@@ -1001,6 +1017,13 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
                     </p>
                   ) : null;
                 })()}
+                {countryHolidayLink(c) && (
+                  <p class="country-calendar">
+                    <a class="source-link" data-cta="topic-country-holiday-calendar" href={countryHolidayLink(c).href}>
+                      {countryHolidayLink(c).label} <span aria-hidden="true">→</span>
+                    </a>
+                  </p>
+                )}
                 {(c.source_urls || []).length > 0 && (
                   <p class="country-sources">
                     {(c.source_urls || []).slice(0, 2).map((url) => (

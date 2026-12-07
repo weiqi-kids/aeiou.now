@@ -79,6 +79,27 @@ const OCCUPIED = {
   ]),
 };
 
+// 2026-12-07 假日總表內鏈(首頁「今天的世界」＋Topic 頁逐國區塊)只上 zh-TW 主站,
+// 而且避開當天 `impact --check` 列出的 Topic 主頁(都是 exp-opp-49048df18a 的處理頁／對照頁,
+// 2026-12-11 到期)。到期後重跑同一條指令,清單清空就把這一段與 [slug].astro 的引用拿掉。
+const LINK_OCCUPIED = {
+  'zh-TW': new Set([
+    'topic/equinox-and-seasonal-turns',
+    'topic/health-coverage',
+    'topic/lantern-festival',
+    'topic/teachers-day',
+  ]),
+};
+
+/** 假日總表內鏈只在這幾站輸出(2026-12-07 崩盤救援只投主站;其他語言站另案)。 */
+export const HOLIDAY_LINK_LOCALES = ['zh-TW'];
+
+/** 這一頁要不要加假日總表內鏈:本站有開、且該頁沒被實驗占用。 */
+export function holidayLinksEnabled(path = '') {
+  if (!HOLIDAY_LINK_LOCALES.includes(LOCALE)) return false;
+  return !LINK_OCCUPIED[LOCALE]?.has(String(path).replace(/^\/+|\/+$/g, ''));
+}
+
 /** `topic/<slug>` 或 `topic/<slug>/<cc>`(不含前後斜線)在本站是不是被實驗占用。 */
 export function isSeoHoldout(path) {
   return OCCUPIED[LOCALE]?.has(String(path).replace(/^\/+|\/+$/g, '')) || false;

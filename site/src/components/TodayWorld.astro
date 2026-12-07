@@ -7,6 +7,9 @@ import { t } from '../lib/i18n.mjs';
 import { withBase } from '../lib/paths.mjs';
 import { countryName } from '../lib/data.mjs';
 import { countryFlag, calendarDate } from '../lib/format.mjs';
+import { fillTemplate } from '../lib/seo.mjs';
+import { holidayCellsFor } from '../lib/holidays.mjs';
+import { holidayLinksEnabled } from '../lib/seo-holdout.mjs';
 
 interface Props {
   countries: Array<{
@@ -24,6 +27,15 @@ interface Props {
 }
 
 const { countries, heading } = Astro.props;
+
+// 假日總表入口(2026-12-07)。/holidays/<cc>/<年>/ 在 9 月有點擊、平均第 8 名,之後曝光歸零;
+// 站內只有逐國頁底部連得到它,而逐國頁過半是 noindex。這一區本來就是「國家 → 那一國的日子」,
+// 所以每個國家底下多一列:今年與明年的假日總表。判準仍是 holidayCellsFor()(薄頁不產出),
+// 不會連到 404。連結文字沿用假日總表自己的標題(holidays.heading),不另寫文案。
+const thisYear = new Date().getUTCFullYear();
+const holidayYearsOf = (code: string) => (holidayLinksEnabled()
+  ? holidayCellsFor(code).filter((y) => Number(y) >= thisYear).slice(0, 2)
+  : []);
 ---
 
 <section class="tw">
@@ -54,6 +66,16 @@ const { countries, heading } = Astro.props;
                 </span>
               </li>
             ))}
+            {holidayYearsOf(country.country_code).length > 0 && (
+              <li class="tw-item tw-holidays">
+                {holidayYearsOf(country.country_code).map((y) => (
+                  <a
+                    data-cta="home-holiday-calendar"
+                    href={withBase(`holidays/${country.country_code.toLowerCase()}/${y}/`)}
+                  >{fillTemplate(t('holidays.heading'), { year: y, country: countryName(country.country_code) })}</a>
+                ))}
+              </li>
+            )}
           </ul>
         </li>
       ))}
@@ -113,5 +135,13 @@ const { countries, heading } = Astro.props;
   }
   .tw-date {
     color: var(--color-ink-muted);
+  }
+  .tw-holidays {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+  }
+  .tw-holidays a {
+    font-weight: 400;
   }
 </style>
