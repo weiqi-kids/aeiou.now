@@ -4,6 +4,8 @@
 // 改了一邊忘了另一邊就會不同步；這支在 build 之後直接比對 dist，擋下矛盾再部署。
 // 用法：node scripts/check-sitemap-noindex.mjs [dist 目錄，預設 dist]
 // 檢查：sitemap 裡每個網址對應的 dist 檔要存在，且不得帶 <meta name="robots|googlebot" content="…noindex…">。
+// 例外：sitemap-bing*.xml 是給 Bing 的（不在 robots.txt，Google 不讀），只對 Google noindex 的頁
+// （meta googlebot）本來就要放進去，那幾份只擋 meta robots noindex。見 scripts/sitemap-bing.mjs（2026-12-19）。
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -12,11 +14,16 @@ if (!existsSync(dist)) { console.error(`[sitemap-noindex] 找不到 ${dist}，�
 const smFiles = readdirSync(dist).filter((f) => /^sitemap.*\.xml$/.test(f));
 if (!smFiles.length) { console.log('[sitemap-noindex] dist 沒有 sitemap，略過'); process.exit(0); }
 
-const locs = new Set();
+// 網址 → 是否只出現在 Bing 專用 sitemap（true＝允許 meta googlebot noindex）
+const locs = new Map();
 for (const f of smFiles) {
   const xml = readFileSync(join(dist, f), 'utf8');
   if (/<sitemapindex/i.test(xml)) continue; // 索引檔只列子 sitemap，子檔本身也在 dist 根目錄
-  for (const m of xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) locs.add(m[1].replace(/&amp;/g, '&'));
+  const bingOnly = /^sitemap-bing/.test(f);
+  for (const m of xml.matchAll(/<loc>\s*([^<\s]+)\s*<\/loc>/g)) {
+    const u = m[1].replace(/&amp;/g, '&');
+    locs.set(u, (locs.get(u) ?? true) && bingOnly);
+  }
 }
 
 const fileFor = (pathname) => {
@@ -28,12 +35,13 @@ const fileFor = (pathname) => {
 };
 
 const noindex = [], missing = [];
-for (const u of locs) {
+for (const [u, bingOnly] of locs) {
   const f = fileFor(new URL(u).pathname);
   if (!f) { missing.push(u); continue; }
   if (!f.endsWith('.html')) continue;
   const html = readFileSync(f, 'utf8');
-  const metas = html.match(/<meta[^>]+name=["']?(?:robots|googlebot)["']?[^>]*>/gi) || [];
+  const metas = html.match(bingOnly ? /<meta[^>]+name=["']?robots["']?[^>]*>/gi
+    : /<meta[^>]+name=["']?(?:robots|googlebot)["']?[^>]*>/gi) || [];
   if (metas.some((m) => /content=["'][^"']*\b(noindex|none)\b/i.test(m))) noindex.push(u);
 }
 

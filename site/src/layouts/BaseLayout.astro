@@ -50,6 +50,8 @@ interface Props {
   modified?: string | null;
   canonicalPath?: string | null;
   indexable?: boolean;
+  /** indexable=false 時 noindex 的範圍:'all'(預設)= 所有引擎;'googlebot' = 只對 Google(收斂類,2026-12-19)。 */
+  noindexScope?: 'all' | 'googlebot';
   /** 這一頁在哪些語系站真的有產出(頁尾語系切換器與 hreflang 都只連得到這些)。省略=七站都有。 */
   pageLocales?: string[] | null;
   /** 可以寫進 hreflang 的語系(必須存在且可收錄)。省略=同 pageLocales。 */
@@ -69,6 +71,7 @@ const {
   modified = null,
   canonicalPath = null,
   indexable = true,
+  noindexScope = 'all',
   pageLocales = null,
   hreflangLocales = null,
   redirectTo = null,
@@ -100,6 +103,13 @@ const alternates = LOCALES.filter((locale) => existingLocales.includes(locale)).
 // x-default;本頁 noindex 就整組不輸出。x-default 指主站(X_DEFAULT_LOCALE),主站不在群組時退給第一個。
 // 這幾個 <link> 不進 sitemap lastmod 的指紋(見 site/scripts/page-fingerprint.mjs)。
 const routeIndexable = indexable && !isRouteLimited(routePath);
+// 2026-12-19 用戶當面決定:因 Google 收斂而 noindex 的頁(判薄的逐國頁、id/jp 只留首頁與 Topic 頁那條)
+// 只對 Google 生效(meta googlebot),Bing 等其他引擎照常收錄 —— 當天 Bing 診斷:這類頁在 Bing 排前 1～5 名,
+// 約占 Bing 點擊四分之一。routeIndexable 仍然是「Google 收不收」,hreflang 與主 sitemap 照它走;
+// 通用 robots 只在「本來就不該被任何引擎收」時才 noindex(Topic alias 轉址殼頁、筆數不足的排行榜時窗)。
+// 判準與說明見 lib/indexability.mjs;check-seo.mjs 逐頁對帳。
+const allEnginesNoindex = !indexable && noindexScope !== 'googlebot';
+const ROBOTS_OPTS = 'follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 const hreflangSet = routeIndexable ? (hreflangLocales || existingLocales).filter((locale) => !isRouteLimited(routePath, locale)) : [];
 const hreflangAlternates = alternates.filter(({ locale }) => hreflangSet.includes(locale));
 const xDefaultLocale = hreflangAlternates.some(({ locale }) => locale === X_DEFAULT_LOCALE)
@@ -183,8 +193,8 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="robots" content={routeIndexable ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-    <meta name="googlebot" content={routeIndexable ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
+    <meta name="robots" content={`${allEnginesNoindex ? 'noindex' : 'index'}, ${ROBOTS_OPTS}`} />
+    <meta name="googlebot" content={`${routeIndexable ? 'index' : 'noindex'}, ${ROBOTS_OPTS}`} />
     {redirectUrl && <meta http-equiv="refresh" content={`0;url=${redirectUrl}`} />}
     <title>{title}</title>
     <meta name="description" content={description} />

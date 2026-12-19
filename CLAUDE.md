@@ -140,6 +140,13 @@ World
   (該國獨有字數以 zh-TW 段量、低於門檻或與兄弟國頁太像=薄)。薄的格子在七站都
   標 `noindex, follow` 並移出 sitemap(2026-11-22 用戶拍板 zh-TW、cn 比照收窄,原本這兩站一律可收錄)
   （2026-11-03 用戶拍板取消 GSC 白名單；id、jp 另外只留首頁和 Topic 頁，見 `site/src/lib/indexability.mjs`）。
+  **這類 noindex 只對 Google**(2026-12-19 用戶當面決定):只輸出 `<meta name="googlebot" content="noindex, …">`,
+  通用 `robots` 維持 index,Bing 等其他引擎照收 —— 當天 Bing 診斷這類頁在 Bing 排前幾名、約占 Bing 點擊四分之一。
+  主 sitemap 照舊不列;另產 `sitemap-bing.xml`(`site/scripts/sitemap-bing.mjs`,主 sitemap+這些頁),
+  **不寫進 robots.txt**,逐站在 Bing Webmaster 提交
+  (`node /mnt/customers/seo-ops/bin/bing-webmaster.mjs --submit-sitemap https://<站>/ https://<站>/sitemap-bing.xml`),IndexNow 也讀它。
+  維持全引擎 noindex 的只有 merged Topic alias 轉址殼頁與筆數不足的排行榜時窗。「可收錄」在本檔與程式裡一律指 Google。
+  查線上:`curl -s https://<站>/topic/<slug>/<cc>/ | grep -o '<meta name="\(robots\|googlebot\)" content="[a-z]*'`
   頁面模板、sitemap、`check-seo.mjs` 三處吃同一支。hreflang 只列「存在且可收錄」的語系
   (逐國頁與假日總表由頁面傳 `pageLocales`／`hreflangLocales` 給 BaseLayout;noindex 頁不輸出 hreflang),
   x-default 指 zh-TW 主站(`X_DEFAULT_LOCALE`,seo.mjs);`check-seo.mjs` 逐頁對帳。

@@ -55,6 +55,9 @@ for (const code of holidayCountries()) {
   }
 }
 const routeOf = (rel) => rel.replace(/index\.html$/, '');
+// 2026-12-19 用戶決定:收斂類 noindex(判薄的逐國頁、id/jp 只留首頁與 Topic 頁那條)只對 Google,
+// 通用 robots 不得 noindex(Bing 照收);alias 轉址殼頁與 thin 排行榜時窗才是全引擎 noindex。
+const allEnginesNoindexPath = (rel) => aliasPaths.has(rel) || thinRankingPaths.has(rel);
 const noindexAllowed = (rel) => aliasPaths.has(rel) || thinRankingPaths.has(rel) || thinCountryPaths.has(rel) || isRouteLimited(routeOf(rel));
 
 function files(dir) {
@@ -163,6 +166,13 @@ for (const path of htmlFiles) {
     }
   }
   if (!noindex && count(html, /<h1\b/gi) !== 1) errors.push(`${rel}:indexable page 必須恰好一個 h1`);
+  {
+    const robotsNoindex = /name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+    const googlebotNoindex = /name=["']googlebot["'][^>]*content=["'][^"']*noindex/i.test(html);
+    if (noindex && !googlebotNoindex) errors.push(`${rel}:noindex 頁的 meta googlebot 必須帶 noindex`);
+    if (allEnginesNoindexPath(rel) && !robotsNoindex) errors.push(`${rel}:alias 與 thin 排行榜時窗必須對所有引擎 noindex（meta robots）`);
+    if (!allEnginesNoindexPath(rel) && robotsNoindex) errors.push(`${rel}:收斂類 noindex 只對 Google（meta googlebot），meta robots 不得帶 noindex（2026-12-19，見 src/lib/indexability.mjs）`);
+  }
   if (noindex && !noindexAllowed(rel)) errors.push(`${rel}:只有 merged Topic alias、thin 排行榜時窗與判薄的逐國頁可以輸出 noindex`);
   if (thinCountryPaths.has(rel) && !noindex) errors.push(`${rel}:判薄的逐國頁必須 noindex（見 src/lib/indexability.mjs）`);
   if (thinRankingPaths.has(rel) && !noindex) errors.push(`${rel}:筆數不足的排行榜時窗必須 noindex（見 export-data.mjs 的 thin 旗標）`);

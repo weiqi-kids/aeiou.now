@@ -109,15 +109,19 @@ async function submit(origin, urlList) {
  */
 async function sitemapPaths(origin) {
   let xml = null;
-  try {
-    const res = await fetch(`${origin}/sitemap.xml`, { headers: { "User-Agent": "aeiou.now indexnow" } });
-    if (res.ok) xml = await res.text();
-    else console.warn(`[indexnow] ${origin}/sitemap.xml HTTP ${res.status},改讀本地 dist`);
-  } catch (e) {
-    console.warn(`[indexnow] ${origin}/sitemap.xml 抓取失敗(${e.message}),改讀本地 dist`);
+  // 2026-12-19 起先讀 sitemap-bing.xml(主 sitemap + 只對 Google noindex 的頁,見 site/scripts/sitemap-bing.mjs):
+  // IndexNow 的收件人是 Bing 這一側,那些頁對 Bing 是要收錄的。線上還沒有它(或抓不到)就退回 sitemap.xml。
+  for (const name of ["sitemap-bing.xml", "sitemap.xml"]) {
+    try {
+      const res = await fetch(`${origin}/${name}`, { headers: { "User-Agent": "aeiou.now indexnow" } });
+      if (res.ok) { xml = await res.text(); break; }
+      console.warn(`[indexnow] ${origin}/${name} HTTP ${res.status}`);
+    } catch (e) {
+      console.warn(`[indexnow] ${origin}/${name} 抓取失敗(${e.message})`);
+    }
   }
   if (xml == null) {
-    const file = ["site/dist/sitemap.xml", "dist/sitemap.xml"].map((p) => join(ROOT, p)).find((p) => existsSync(p));
+    const file = ["site/dist/sitemap-bing.xml", "dist/sitemap-bing.xml", "site/dist/sitemap.xml", "dist/sitemap.xml"].map((p) => join(ROOT, p)).find((p) => existsSync(p));
     if (!file) return [];
     xml = readFileSync(file, "utf8");
   }

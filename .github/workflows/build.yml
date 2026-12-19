@@ -222,6 +222,8 @@ jobs:
           git -C "$PUB_DIR" show HEAD:.page-stamps.json > "$PREV_STAMPS" 2>/dev/null \
             || echo '{}' > "$PREV_STAMPS"
           node site/scripts/sitemap-lastmod.mjs --dist site/dist --prev "$PREV_STAMPS" --prev-dist "$PUB_DIR"
+          # Bing 版 sitemap(2026-12-19)要在 lastmod 重算之後再產一次:pnpm build 裡那次用的是裸跑的時間戳。
+          node site/scripts/sitemap-bing.mjs site/dist
 
           git -C "$PUB_DIR" config user.name  "aeiou-ci"
           git -C "$PUB_DIR" config user.email "lightman.chang@gmail.com"

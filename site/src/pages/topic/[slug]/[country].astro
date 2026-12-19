@@ -63,7 +63,8 @@ const countryQuestion = featuredQuestion(facts.slug);
 const copy = seoCopy();
 const loc = i18n?.locales?.[LOCALE] || {};
 // 收錄(2026-10-14 用戶拍板):判準只在 lib/indexability.mjs,sitemap 吃同一支。
-// 薄的格子照樣產出、照樣可點,只是 noindex, follow 且不進 sitemap(rankings 頁 thin 同一種做法)。
+// 薄的格子照樣產出、照樣可點,只是對 Google noindex, follow 且不進主 sitemap。
+// 2026-12-19 起只擋 Google(noindexScope="googlebot"),Bing 照收、列在 sitemap-bing.xml;排行榜 thin 頁仍是全引擎 noindex。
 const pageIndexable = isCountryPageIndexable(facts, i18n, code);
 const pageLocales = countryPageLocales(facts, i18n, code);
 const hreflangLocales = countryPageHreflangLocales(facts, i18n, code);
@@ -218,6 +219,7 @@ const schema = {
   title={pageTitle}
   description={metaDescription}
   indexable={pageIndexable}
+  noindexScope="googlebot"
   pageLocales={pageLocales}
   hreflangLocales={hreflangLocales}
   image={coverSrc}

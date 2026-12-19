@@ -27,6 +27,15 @@
 //   · 該網址近 90 天在 GSC 有過曝光或點擊(index-keep.generated.mjs;
 //     Google 已經拿它回答過真實查詢,實測勝過推估)
 //
+// ── 只擋 Google(2026-12-19 用戶當面決定) ───────────────────────────────
+// 這一支判出來的 noindex(判薄的逐國頁、HOME_AND_TOPIC_ONLY_LOCALES 那條)都是「因 Google 收斂」,
+// 只輸出 <meta name="googlebot" content="noindex, …">,通用的 robots 維持 index —— Bing／Yahoo／ChatGPT 照收。
+// 依據:當天 Bing 診斷,這類頁在 Bing 排前 1～5 名、約占 Bing 點擊四分之一,在 Google 沒有曝光。
+// 「可收錄」(indexable)在這個檔與 hreflang、主 sitemap(sitemap.xml)裡一律指 Google;
+// 這些頁另列在 sitemap-bing.xml(site/scripts/sitemap-bing.mjs,不寫進 robots.txt,只在 Bing Webmaster 提交)。
+// 維持全引擎 noindex 的只有兩類,都不歸這一支管:merged Topic alias 的轉址殼頁、筆數不足的排行榜時窗(空頁)。
+// 輸出在 BaseLayout(noindexScope);check-seo.mjs 逐頁對帳兩種 meta。做法比照 kho.tw、bansik.tw。
+//
 // ── hreflang ──────────────────────────────────────────────────────────
 // 被 noindex 的頁不得出現在任何語系的 hreflang 裡,也不得當 x-default;沒產出的頁同理
 // (七站的產出門檻各自算)。頁面把下面兩支的結果傳給 BaseLayout 的 pageLocales／hreflangLocales。
