@@ -244,11 +244,13 @@
           "ends_on": null,
           "calendar_system": "islamic",
           "timezone": "Asia/Kolkata",
-          "date_status": "estimated",
+          "date_status": "confirmed",
           "source_ids": [
+            "src_61C0AF4EB476D7696D14CD37",
             "src_8881C7B43193D1F50ED0E47C"
           ],
           "source_urls": [
+            "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
             "https://www.incredibleindia.gov.in/en/plan-your-trip/public-holidays"
           ]
         }
@@ -260,11 +262,13 @@
         "ends_on": null,
         "calendar_system": "islamic",
         "timezone": "Asia/Kolkata",
-        "date_status": "estimated",
+        "date_status": "confirmed",
         "source_ids": [
+          "src_61C0AF4EB476D7696D14CD37",
           "src_8881C7B43193D1F50ED0E47C"
         ],
         "source_urls": [
+          "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
           "https://www.incredibleindia.gov.in/en/plan-your-trip/public-holidays"
         ]
       }
@@ -453,6 +457,7 @@
   "source_ids": [
     "src_2CCB9840E911C41E9DE25EF4",
     "src_39A688A39492D687A8C1581D",
+    "src_61C0AF4EB476D7696D14CD37",
     "src_71D52CDB9B833DE2EDE16987",
     "src_8881C7B43193D1F50ED0E47C",
     "src_9157B47CDBE6F3ACE4ED9D72",
@@ -465,6 +470,7 @@
   "source_urls": [
     "https://kemenag.go.id/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb",
     "https://kemenag.go.id/en/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb",
+    "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
     "https://www.schools.nyc.gov/docs/default-source/sections/calendar/2026-27-school-year-calendar.pdf",
     "https://www.incredibleindia.gov.in/en/plan-your-trip/public-holidays",
     "https://www.wda.gov.tw/News_Content.aspx?n=31&s=3599",
@@ -477,6 +483,6 @@
     "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1518158",
     "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"
   ],
-  "content_updated_at": "2026-11-15T22:38:53.694Z",
-  "content_hash": "04882fb88bd2227deb5335e2642d6ded1c25074776d219ca87c5f31d523edf84"
+  "content_updated_at": "2026-12-22T13:15:10.229Z",
+  "content_hash": "4cb2a69a9db69a48c771db420a121159f562325dfb8466d8f05a90389a3cb4f4"
 }

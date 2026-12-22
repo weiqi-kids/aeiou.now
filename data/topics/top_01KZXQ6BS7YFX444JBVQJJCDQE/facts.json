@@ -126,15 +126,17 @@
           "occurrence_id": "occ_obs_top_01KZXQ6BS7YFX444JBVQJJCDQE_CN_chunjie_2027_2027-02-05",
           "occurrence_year": 2027,
           "starts_on": "2027-02-05",
-          "ends_on": "2027-02-08",
+          "ends_on": "2027-02-13",
           "calendar_system": "chinese-lunisolar",
           "timezone": "Asia/Shanghai",
           "date_status": "confirmed",
           "source_ids": [
+            "src_26B75628700710D0FD8A63E5",
             "src_6DFD76B82DF608B35353178A",
             "src_E405440D6A7FBA9FBC2398FD"
           ],
           "source_urls": [
+            "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
             "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
             "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2026.pdf"
           ]
@@ -159,15 +161,17 @@
         "occurrence_id": "occ_obs_top_01KZXQ6BS7YFX444JBVQJJCDQE_CN_chunjie_2027_2027-02-05",
         "occurrence_year": 2027,
         "starts_on": "2027-02-05",
-        "ends_on": "2027-02-08",
+        "ends_on": "2027-02-13",
         "calendar_system": "chinese-lunisolar",
         "timezone": "Asia/Shanghai",
         "date_status": "confirmed",
         "source_ids": [
+          "src_26B75628700710D0FD8A63E5",
           "src_6DFD76B82DF608B35353178A",
           "src_E405440D6A7FBA9FBC2398FD"
         ],
         "source_urls": [
+          "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
           "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
           "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2026.pdf"
         ]
@@ -295,12 +299,14 @@
           "ends_on": null,
           "calendar_system": "hindu-lunisolar",
           "timezone": "Asia/Kolkata",
-          "date_status": "estimated",
+          "date_status": "confirmed",
           "source_ids": [
+            "src_61C0AF4EB476D7696D14CD37",
             "src_2D6496EAFD41578083A6C99D",
             "src_74F3E296414F83CD9774DF30"
           ],
           "source_urls": [
+            "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
             "https://www.utsav.gov.in/view-event/ugadi-1",
             "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?year=2027"
           ]
@@ -313,12 +319,14 @@
         "ends_on": null,
         "calendar_system": "hindu-lunisolar",
         "timezone": "Asia/Kolkata",
-        "date_status": "estimated",
+        "date_status": "confirmed",
         "source_ids": [
+          "src_61C0AF4EB476D7696D14CD37",
           "src_2D6496EAFD41578083A6C99D",
           "src_74F3E296414F83CD9774DF30"
         ],
         "source_urls": [
+          "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
           "https://www.utsav.gov.in/view-event/ugadi-1",
           "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?year=2027"
         ]
@@ -426,7 +434,7 @@
           "occurrence_id": "occ_obs_top_01KZXQ6BS7YFX444JBVQJJCDQE_TW_lunar-new-year_2026_2026-02-17",
           "occurrence_year": 2026,
           "starts_on": "2026-02-17",
-          "ends_on": "2026-03-03",
+          "ends_on": "2026-02-19",
           "calendar_system": "chinese-lunisolar",
           "timezone": "Asia/Taipei",
           "date_status": "confirmed",
@@ -441,14 +449,16 @@
           "occurrence_id": "occ_obs_top_01KZXQ6BS7YFX444JBVQJJCDQE_TW_lunar-new-year_2027_2027-02-06",
           "occurrence_year": 2027,
           "starts_on": "2027-02-06",
-          "ends_on": "2027-02-20",
+          "ends_on": "2027-02-08",
           "calendar_system": "chinese-lunisolar",
           "timezone": "Asia/Taipei",
           "date_status": "confirmed",
           "source_ids": [
+            "src_F045C3336BEF6186024CF028",
             "src_509D6FE3CDE66C39605277AB"
           ],
           "source_urls": [
+            "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020095",
             "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf"
           ]
         },
@@ -472,14 +482,16 @@
         "occurrence_id": "occ_obs_top_01KZXQ6BS7YFX444JBVQJJCDQE_TW_lunar-new-year_2027_2027-02-06",
         "occurrence_year": 2027,
         "starts_on": "2027-02-06",
-        "ends_on": "2027-02-20",
+        "ends_on": "2027-02-08",
         "calendar_system": "chinese-lunisolar",
         "timezone": "Asia/Taipei",
         "date_status": "confirmed",
         "source_ids": [
+          "src_F045C3336BEF6186024CF028",
           "src_509D6FE3CDE66C39605277AB"
         ],
         "source_urls": [
+          "https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=D0020095",
           "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf"
         ]
       }
@@ -614,9 +626,11 @@
   "relations": [],
   "source_ids": [
     "src_1A80A58B5E867818100E7776",
+    "src_26B75628700710D0FD8A63E5",
     "src_2D6496EAFD41578083A6C99D",
     "src_448B48983AA62997ACBA5988",
     "src_509D6FE3CDE66C39605277AB",
+    "src_61C0AF4EB476D7696D14CD37",
     "src_6DFD76B82DF608B35353178A",
     "src_74F3E296414F83CD9774DF30",
     "src_896FE82C2D1B93867E0BB2D7",
@@ -630,9 +644,11 @@
   ],
   "source_urls": [
     "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou/kaku.html",
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
     "https://www.utsav.gov.in/view-event/ugadi-1",
     "https://www.cna.com.tw/news/ahel/202512030258.aspx",
     "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf",
+    "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
     "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
     "https://www.drikpanchang.com/calendars/indian/indiancalendar.html?year=2027",
     "https://www.japan.travel/en/see-and-do/festivals-and-events/",
@@ -644,6 +660,6 @@
     "https://www.usa.gov/holidays",
     "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026"
   ],
-  "content_updated_at": "2026-11-01T08:59:22.872Z",
-  "content_hash": "74fae890d7b0101cb8c44db656959594a25666e7193a69f6d315904168430c26"
+  "content_updated_at": "2026-12-22T13:15:10.220Z",
+  "content_hash": "80e8b46de591ae22da523d57ad9df94a007fd76cd3def9cd200094dd5cb6779b"
 }

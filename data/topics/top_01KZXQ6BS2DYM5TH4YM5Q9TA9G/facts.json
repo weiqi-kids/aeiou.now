@@ -129,11 +129,13 @@
           "ends_on": null,
           "calendar_system": "gregorian",
           "timezone": "Asia/Shanghai",
-          "date_status": "estimated",
+          "date_status": "confirmed",
           "source_ids": [
+            "src_26B75628700710D0FD8A63E5",
             "src_B85FD60157689DB2DE3829B8"
           ],
           "source_urls": [
+            "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
             "https://www.beijing.gov.cn/gate/big5/www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202511/t20251104_4258838.html"
           ]
         },
@@ -160,11 +162,13 @@
         "ends_on": null,
         "calendar_system": "gregorian",
         "timezone": "Asia/Shanghai",
-        "date_status": "estimated",
+        "date_status": "confirmed",
         "source_ids": [
+          "src_26B75628700710D0FD8A63E5",
           "src_B85FD60157689DB2DE3829B8"
         ],
         "source_urls": [
+          "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
           "https://www.beijing.gov.cn/gate/big5/www.beijing.gov.cn/fuwu/bmfw/sy/jrts/202511/t20251104_4258838.html"
         ]
       }
@@ -615,6 +619,7 @@
   ],
   "relations": [],
   "source_ids": [
+    "src_26B75628700710D0FD8A63E5",
     "src_35289CEE1B6C357FD2D98A79",
     "src_4D5C39BF5379FD2F196028DD",
     "src_4E7E151DED2D9D7D8291FD00",
@@ -630,6 +635,7 @@
     "src_F936765E8EFFBF4BDCD32B47"
   ],
   "source_urls": [
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
     "https://www.moi.gov.tw/News_Content.aspx?n=18683&s=207543&sms=9015",
     "https://www.gov-online.go.jp/article/202112/entry-9910.html",
     "https://www.kemlu.go.id/baghdad/pelayanan-perwakilan/pengumuman/hari-libur-nasional--setempat/pengumuan-hari-libur-setempat--cuti-bersama-nasional-tahun-2026?type=publication",
@@ -644,6 +650,6 @@
     "https://dfe.gov.in/uploads/documents/list-of-gazetted-holidays-2026.pdf",
     "https://www.usa.gov/holidays"
   ],
-  "content_updated_at": "2026-12-07T16:04:08.029Z",
-  "content_hash": "ca76595448b6a06d54f0d19b6ee69e913901b128570c8e10e4a8ce39e1a9e283"
+  "content_updated_at": "2026-12-22T13:15:10.215Z",
+  "content_hash": "5f9184954d9ee391facbe606d4b3ead2deee216c7d90baf83113ab024598f504"
 }

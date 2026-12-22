@@ -211,11 +211,13 @@
           "ends_on": null,
           "calendar_system": "solar-term",
           "timezone": "Asia/Kolkata",
-          "date_status": "estimated",
+          "date_status": "confirmed",
           "source_ids": [
+            "src_61C0AF4EB476D7696D14CD37",
             "src_9078F7FEFF2E6E81F1E48B92"
           ],
           "source_urls": [
+            "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
             "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc2025114485501.pdf"
           ]
         },
@@ -242,11 +244,13 @@
         "ends_on": null,
         "calendar_system": "solar-term",
         "timezone": "Asia/Kolkata",
-        "date_status": "estimated",
+        "date_status": "confirmed",
         "source_ids": [
+          "src_61C0AF4EB476D7696D14CD37",
           "src_9078F7FEFF2E6E81F1E48B92"
         ],
         "source_urls": [
+          "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
           "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc2025114485501.pdf"
         ]
       }
@@ -979,6 +983,7 @@
     "src_509D6FE3CDE66C39605277AB",
     "src_51E2FAAF9B4A5A5EB4482B01",
     "src_575B0410260D08649800F76F",
+    "src_61C0AF4EB476D7696D14CD37",
     "src_6DFD76B82DF608B35353178A",
     "src_6FDB1BDD8D85A18A42AA92E7",
     "src_9078F7FEFF2E6E81F1E48B92",
@@ -1007,6 +1012,7 @@
     "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf",
     "https://www.mct.gov.cn/whzx/bnsj/dwwhllj/201612/t20161214_773196.html",
     "https://www.bunka.pref.mie.lg.jp/rekishi/kenshi/asp/hakken/detail303.html",
+    "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
     "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
     "https://www.cwa.gov.tw/Data/astronomy/2028cal.pdf",
     "https://static.pib.gov.in/WriteReadData/specificdocs/documents/2025/jan/doc2025114485501.pdf",
@@ -1023,6 +1029,6 @@
     "https://www.planalto.gov.br/ccivil_03/leis/l0662.htm",
     "https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2019/decreto/d9772.htm"
   ],
-  "content_updated_at": "2026-11-02T05:03:46.079Z",
-  "content_hash": "2afebdb1e9047dd281bd6a5dc90b3d271589632bf0d356a18ee0644f95d5d9ad"
+  "content_updated_at": "2026-12-22T13:15:10.361Z",
+  "content_hash": "b503d2a71f086ba87f32deb7affa78ffe2fd5c3eedde7bed814a9e90634795fc"
 }

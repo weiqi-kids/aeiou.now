@@ -1,6 +1,7 @@
 {
   "country_code": "CN",
   "source_urls": [
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
     "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
     "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html",
     "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2026.pdf",
@@ -27,20 +28,22 @@
       },
       "ends_on": {
         "2026": "2026-01-03",
-        "2027": null,
+        "2027": "2027-01-03",
         "2028": null
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
         "2026": [
           "2026-01-04"
-        ]
+        ],
+        "2027": []
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html"
       ]
@@ -64,21 +67,26 @@
       },
       "ends_on": {
         "2026": "2026-02-23",
-        "2027": "2027-02-08",
+        "2027": "2027-02-13",
         "2028": "2028-01-28"
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
         "2026": [
           "2026-02-14",
           "2026-02-28"
+        ],
+        "2027": [
+          "2027-01-31",
+          "2027-02-14"
         ]
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html",
         "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf",
@@ -99,23 +107,25 @@
       "status": "statutory",
       "dates": {
         "2026": "2026-04-04",
-        "2027": "2027-04-05",
+        "2027": "2027-04-03",
         "2028": "2028-04-04"
       },
       "ends_on": {
         "2026": "2026-04-06",
-        "2027": null,
+        "2027": "2027-04-05",
         "2028": null
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
-        "2026": []
+        "2026": [],
+        "2027": []
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html",
         "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf",
@@ -141,20 +151,24 @@
       },
       "ends_on": {
         "2026": "2026-05-05",
-        "2027": "2027-05-02",
+        "2027": "2027-05-05",
         "2028": "2028-05-02"
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
         "2026": [
           "2026-05-09"
+        ],
+        "2027": [
+          "2027-05-08"
         ]
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html"
       ]
@@ -183,13 +197,15 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
-        "2026": []
+        "2026": [],
+        "2027": []
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html",
         "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf",
@@ -220,13 +236,15 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
-        "2026": []
+        "2026": [],
+        "2027": []
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html",
         "https://www.hko.gov.hk/tc/gts/time/calendar/pdf/files/2027.pdf",
@@ -252,21 +270,26 @@
       },
       "ends_on": {
         "2026": "2026-10-07",
-        "2027": "2027-10-03",
+        "2027": "2027-10-07",
         "2028": "2028-10-03"
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "makeup_workdays": {
         "2026": [
           "2026-09-20",
           "2026-10-10"
+        ],
+        "2027": [
+          "2027-09-26",
+          "2027-10-09"
         ]
       },
       "source_urls": [
+        "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
         "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
         "https://www.gov.cn/gongbao/2025/issue_12406/202511/content_7048922.html"
       ]

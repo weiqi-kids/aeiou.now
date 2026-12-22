@@ -122,14 +122,16 @@
           "occurrence_id": "occ_obs_top_01KZXQ6BRP69FEV2DWA2VSH7QD_CN_labour-day_2027_2027-05-01",
           "occurrence_year": 2027,
           "starts_on": "2027-05-01",
-          "ends_on": "2027-05-02",
+          "ends_on": "2027-05-05",
           "calendar_system": "gregorian",
           "timezone": "Asia/Shanghai",
           "date_status": "confirmed",
           "source_ids": [
+            "src_26B75628700710D0FD8A63E5",
             "src_6DFD76B82DF608B35353178A"
           ],
           "source_urls": [
+            "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
             "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html"
           ]
         },
@@ -153,14 +155,16 @@
         "occurrence_id": "occ_obs_top_01KZXQ6BRP69FEV2DWA2VSH7QD_CN_labour-day_2027_2027-05-01",
         "occurrence_year": 2027,
         "starts_on": "2027-05-01",
-        "ends_on": "2027-05-02",
+        "ends_on": "2027-05-05",
         "calendar_system": "gregorian",
         "timezone": "Asia/Shanghai",
         "date_status": "confirmed",
         "source_ids": [
+          "src_26B75628700710D0FD8A63E5",
           "src_6DFD76B82DF608B35353178A"
         ],
         "source_urls": [
+          "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
           "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html"
         ]
       }
@@ -616,6 +620,7 @@
   "relations": [],
   "source_ids": [
     "src_1A80A58B5E867818100E7776",
+    "src_26B75628700710D0FD8A63E5",
     "src_6DFD76B82DF608B35353178A",
     "src_7839C414B24F13E79EEA25AA",
     "src_7C37536E42864FB5D65C3B64",
@@ -630,6 +635,7 @@
   ],
   "source_urls": [
     "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou/kaku.html",
+    "https://www.gov.cn/zhengce/content/202611/content_7085101.htm",
     "https://www.gov.cn/gongbao/2024/issue_11726/202411/content_6989774.html",
     "https://history.house.gov/Historical-Highlights/1851-1900/The-first-Labor-Day/",
     "https://www.opm.gov/frequently-asked-questions/pay-and-leave-faq/pay-administration/what-are-federal-holidays/",
@@ -642,6 +648,6 @@
     "https://www.usa.gov/holidays",
     "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026"
   ],
-  "content_updated_at": "2026-12-07T16:04:07.989Z",
-  "content_hash": "c1099eea18a4d30b733d44511bff88b6985b83a00d9d5a041c6703c00c002b3d"
+  "content_updated_at": "2026-12-22T13:15:10.192Z",
+  "content_hash": "29d2e3cefdddf5e5d5b0d4ba58e207ab90935c76ec05fc61966c6bc34aa7cbad"
 }
