@@ -3,7 +3,7 @@ import { countryName } from '../../../lib/data.mjs';
 import { t } from '../../../lib/i18n.mjs';
 import { withBase } from '../../../lib/paths.mjs';
 import { fillTemplate, LOCALE_ORIGINS } from '../../../lib/seo.mjs';
-import { holidayCountries, holidayCellsFor, holidaysFor } from '../../../lib/holidays.mjs';
+import { holidayCountries, holidayCellsFor, holidaysFor, holidayDayCounts } from '../../../lib/holidays.mjs';
 import { holidayAssetFileName, holidayIcs } from '../../../lib/holiday-assets.mjs';
 
 export function getStaticPaths() {
@@ -21,7 +21,7 @@ export function holidayPageUrl(site, code, year) {
 
 /** 與頁面導言同一句(i18n `holidays.lead`),進 X-WR-CALDESC。 */
 export function holidayLead(code, year, rows) {
-  const statutory = rows.filter((r) => r.status === 'statutory').length;
+  const { statutory } = holidayDayCounts(code, year);
   return fillTemplate(t('holidays.lead'), { year, country: countryName(code), statutory: String(statutory) });
 }
 

@@ -113,6 +113,29 @@ const addDays = (iso, n) => {
 };
 
 /**
+ * (國, 年) 真正放假的**天數**(2026-12-22)。原本頁首拿「法定假日有幾列」當天數,
+ * 春節一列放九天也只算一天 —— 中國 2027 印成 7 天。這裡逐日展開、去重再數。
+ * 行政裁量的天數不含已經是法定假日的那幾天。
+ */
+export function holidayDayCounts(code, year) {
+  const spread = (status) => new Set(holidaysFor(code, year)
+    .filter((r) => r.status === status)
+    .flatMap((r) => {
+      const days = [];
+      const last = r.ends_on && r.ends_on >= r.starts_on ? r.ends_on : r.starts_on;
+      for (let d = r.starts_on; d <= last; d = addDays(d, 1)) days.push(d);
+      return days;
+    }));
+  const statutory = spread('statutory');
+  const discretionary = [...spread('discretionary')].filter((d) => !statutory.has(d));
+  return {
+    statutory: statutory.size,
+    statutoryWeekend: [...statutory].filter(isWeekendIso).length,
+    discretionary: discretionary.length,
+  };
+}
+
+/**
  * (國, 年) 的連假清單,依日期排序。
  * 回 `[{ start, end, days, holidays: [{key, name}], hasMakeup }]`;
  * `days` 含頭尾,`holidays` 只列真的放假的那幾天(不含被連進來的週末)。

@@ -24,7 +24,7 @@ import { LOCALE, LOCALES } from '../../../lib/config.mjs';
 import { countryName } from '../../../lib/data.mjs';
 import { countryFlag, calendarDate } from '../../../lib/format.mjs';
 import { paragraphs } from '../../../lib/prose.mjs';
-import { longWeekendsFor } from '../../../lib/holidays.mjs';
+import { longWeekendsFor, holidayDayCounts } from '../../../lib/holidays.mjs';
 import { withBase } from '../../../lib/paths.mjs';
 import { seoCopy, fillTemplate, compactDescription, sourceLabel, sourceLabels, SITE_OVERVIEW_IMAGE_PATH } from '../../../lib/seo.mjs';
 import { holidayCountries, holidayCellsFor, holidaysFor, undatedFor, holidaySystemNote, holidayYearNote, topicsByDate, YEARS } from '../../../lib/holidays.mjs';
@@ -67,38 +67,15 @@ const overlapKeys = new Set();
 }
 
 const undated = undatedFor(code, year);
-const statutory = rows.filter((r) => r.status === 'statutory').length;
+const { statutory, statutoryWeekend: weekendHits, discretionary } = holidayDayCounts(code, year);
 // 可計算的摘要 —— 搜「feriados 2027」的人真正要知道的是「幾天、有沒有被週末吃掉、最長連幾天」。
 // 全部由資料算出,沒有一句是編的。
-const dayList = (r) => {
-  const out = [];
-  for (let d = new Date(`${r.starts_on}T00:00:00Z`); d.toISOString().slice(0, 10) <= (r.ends_on || r.starts_on); d.setUTCDate(d.getUTCDate() + 1)) {
-    out.push(d.toISOString().slice(0, 10));
-  }
-  return out;
-};
-const offDays = new Set(rows.filter((r) => r.status !== 'commemorative').flatMap(dayList));
-const weekendHits = [...offDays].filter((d) => [0, 6].includes(new Date(`${d}T00:00:00Z`).getUTCDay())).length;
-// 最長連續假期:把放假日與週末合起來算,連號最長的一段(這才是讀者感覺到的「連假」)。
-let longestRun = 0;
-{
-  const start = new Date(`${year}-01-01T00:00:00Z`);
-  let run = 0;
-  for (let i = 0; i < 366; i += 1) {
-    const iso = start.toISOString().slice(0, 10);
-    if (iso.slice(0, 4) === year) {
-      const off = offDays.has(iso) || [0, 6].includes(start.getUTCDay());
-      run = off ? run + 1 : 0;
-      if (run > longestRun) longestRun = run;
-    }
-    start.setUTCDate(start.getUTCDate() + 1);
-  }
-}
-const discretionary = rows.filter((r) => r.status === 'discretionary').length;
 // 連假逐段列出(2026-08-27)。導言原本只印一個最大值,但搜「2027 連假」「feriados prolongados 2027」
 // 「大型連休 2027」的人要的是**哪幾段、各是哪幾天** —— 而且這一類查詢不是單一日期,
 // Google 的答案框吃不掉,站上原本一頁都沒有在答。判準與坑寫在 lib/holidays.mjs。
 const runs = longWeekendsFor(code, year);
+// 最長一段直接取連假清單的最大值:它會扣掉補班日(中國 2027 春節是 9 天,不是連到補班週日的 10 天)。
+const longestRun = Math.max(0, ...runs.map((run) => run.days));
 // ⚠ 每一段都標出它靠的是法定假日還是行政裁量,**不要替讀者猜**:
 //    `discretionary` 這個標籤在七國語意不同 —— 巴西的嘉年華(全民都放但非法定)與
 //    台灣的軍人節、中國的婦女節(特定身分才放)都掛同一個標籤,而資料裡的 `nationwide`
@@ -109,6 +86,18 @@ const runRows = runs.map((run) => ({
   ...run,
   allStatutory: run.holidays.every((h) => statutoryKeys.has(h.key)),
 }));
+// 一段連假有好幾個名目時,用放最多天的那個當名字(台灣春節連假的第一天叫小年夜)。
+const spanOf = (key) => {
+  const r = rows.find((row) => row.key === key);
+  return r ? Date.parse(r.ends_on || r.starts_on) - Date.parse(r.starts_on) : 0;
+};
+const runName = (run) => [...run.holidays].sort((a, b) => spanOf(b.key) - spanOf(a.key))[0].name[LOCALE];
+const topRuns = [...runRows]
+  .filter((run) => run.allStatutory)
+  .sort((a, b) => b.days - a.days || a.start.localeCompare(b.start))
+  .slice(0, 3)
+  .sort((a, b) => a.start.localeCompare(b.start))
+  .map((run) => `${runName(run)} ${calendarDate(run.start)} – ${calendarDate(run.end)} (${fillTemplate(t('holidays.run_days'), { n: String(run.days) })})`);
 const systemNote = holidaySystemNote(code);
 // 這一年的日期語意與其他年不同時要當面說(見 lib/holidays.mjs 的 holidayYearNote)。
 const yearNote = holidayYearNote(code, year);
@@ -127,7 +116,8 @@ const subscribeUrl = new URL(withBase(`holidays/${code.toLowerCase()}.ics`), Ast
 // description 第一句要給答案(2026-08-26 紅線:description 不得等於 title,且第一句要說出這頁有什麼)。
 const description = compactDescription([
   fillTemplate(t('holidays.lead'), { year, country: label, statutory: String(statutory) }),
-  rows.slice(0, 3).map((r) => r.name[LOCALE]).filter(Boolean).join(copy.listSep),
+  // 2026-12-22:原本接前三列的名稱(台灣會印出不放假的消防節);改給查的人要的連假起迄。
+  topRuns.join(copy.listSep),
 ].filter(Boolean).join(' '));
 
 const statusLabel = (s) => t(`holidays.status_${s}`);

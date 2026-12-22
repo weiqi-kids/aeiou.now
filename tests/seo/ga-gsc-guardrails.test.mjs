@@ -50,16 +50,17 @@ googleTest("Google OAuth 永不回應時會在 timeout 內中止", async () => {
 
 googleTest("GA4 API 永不回應時會在取得 token 後中止", async () => {
   let calls = 0;
-  globalThis.fetch = async (_url, options) => {
+  // 依網址分流，不數第幾次：seo-ops 2026-12-03 起唯讀查詢逾時會重試，重試時又會先換一次 token。
+  globalThis.fetch = async (url, options) => {
+    if (String(url).includes("oauth2.googleapis.com")) return { ok: true, json: async () => ({ access_token: "test-token" }) };
     calls += 1;
-    if (calls === 1) return { ok: true, json: async () => ({ access_token: "test-token" }) };
     return neverRespond(options.signal);
   };
   await assert.rejects(
     google.ga4RunReport(keyPath, "123", { dateRanges: [] }),
     /GA4 Data API timeout after 35ms/,
   );
-  assert.equal(calls, 2);
+  assert.ok(calls >= 1);
 });
 
 test("GSC readiness 在觀測期限到期仍未達標時要求決策", () => {

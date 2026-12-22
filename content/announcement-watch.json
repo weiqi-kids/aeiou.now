@@ -36,7 +36,7 @@
       ],
       "match": "2027年部分节假日安排",
       "note": "国务院办公厅《关于 2027 年部分节假日安排的通知》。2026 年那一份是國辦發明電〔2025〕7 號,2025-11-04 發布;正文網址含不可預測的 content_id,所以看中国政府网「政策」索引頁與信息公开列表,以標題對上為準。/zhengce/zhengceku/ 對本機回 403、/zhengce/zuixin/ 是 JS 渲染,兩者都不能用。",
-      "resolved": null
+      "resolved": "2026-12-22"
     },
     {
       "country": "CN",
@@ -131,7 +131,7 @@
       ],
       "match": "Holidays during the year 2027|Holiday list 2027|holidays[^.]{0,60}2027",
       "note": "權威是 DoPT 的年度 OM(2026 年那份 F.No.12/2/2023-JCA 日期 2025-07-03,所以慣例 7 月);各部會(dfe.gov.in、cag.gov.in)再抄成自己的清單。⚠ 2026-09-17 實測:dfe 的 …-2027.pdf 與 …-2028.pdf 都回 200 但內容是首頁 HTML(軟 404),腳本會判 missing,不要把「回 200」當「出了」;dopt.gov.in 從本機 TLS 握手就被重設(不是 401/403,是連不上),它會一直是 error,要人用別的網路開。第三個候選留著是因為它才是正本。",
-      "resolved": null
+      "resolved": "2026-12-22"
     },
     {
       "country": "IN",
