@@ -1,0 +1,14 @@
+{
+  "mode": "batch",
+  "release": 0,
+  "sites": [
+    "https://aeiou.now",
+    "https://en.aeiou.now",
+    "https://jp.aeiou.now",
+    "https://cn.aeiou.now",
+    "https://hi.aeiou.now",
+    "https://id.aeiou.now",
+    "https://br.aeiou.now"
+  ],
+  "note": "內容由排程自動更新，超過就自動分批（只對 Google 暫緩），不擋部署。規則見 scripts/page-gate.mjs 檔頭。七個網域共用這份，不放 seed（各網域頁數不同）。"
+}
