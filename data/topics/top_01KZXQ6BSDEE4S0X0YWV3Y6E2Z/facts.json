@@ -19,9 +19,11 @@
       "date_range_end": null,
       "popularity_rank": 6,
       "source_ids": [
+        "src_EC47C5BE7FCB5DBEEF81C681",
         "src_CAEA7E7ACF0B1F47F0C4F0C9"
       ],
       "source_urls": [
+        "https://www.nx.gov.cn/zwgk/qzfwj/202612/t20261217_5438597.html",
         "https://www.nx.gov.cn/zwgk/qzfwj/202512/t20251216_5110308.html"
       ],
       "occurrences": [
@@ -41,34 +43,34 @@
           ]
         },
         {
-          "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_CN_eid-al-fitr_2027_2027-03-09",
+          "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_CN_eid-al-fitr_2027_2027-03-10",
           "occurrence_year": 2027,
-          "starts_on": "2027-03-09",
+          "starts_on": "2027-03-10",
           "ends_on": null,
           "calendar_system": "islamic",
           "timezone": "Asia/Shanghai",
-          "date_status": "estimated",
+          "date_status": "confirmed",
           "source_ids": [
-            "src_CAEA7E7ACF0B1F47F0C4F0C9"
+            "src_EC47C5BE7FCB5DBEEF81C681"
           ],
           "source_urls": [
-            "https://www.nx.gov.cn/zwgk/qzfwj/202512/t20251216_5110308.html"
+            "https://www.nx.gov.cn/zwgk/qzfwj/202612/t20261217_5438597.html"
           ]
         }
       ],
       "next_occurrence": {
-        "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_CN_eid-al-fitr_2027_2027-03-09",
+        "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_CN_eid-al-fitr_2027_2027-03-10",
         "occurrence_year": 2027,
-        "starts_on": "2027-03-09",
+        "starts_on": "2027-03-10",
         "ends_on": null,
         "calendar_system": "islamic",
         "timezone": "Asia/Shanghai",
-        "date_status": "estimated",
+        "date_status": "confirmed",
         "source_ids": [
-          "src_CAEA7E7ACF0B1F47F0C4F0C9"
+          "src_EC47C5BE7FCB5DBEEF81C681"
         ],
         "source_urls": [
-          "https://www.nx.gov.cn/zwgk/qzfwj/202512/t20251216_5110308.html"
+          "https://www.nx.gov.cn/zwgk/qzfwj/202612/t20261217_5438597.html"
         ]
       }
     },
@@ -82,9 +84,11 @@
       "date_range_end": null,
       "popularity_rank": 2,
       "source_ids": [
+        "src_DC7ACA22D1E8BB68116C3ED8",
         "src_FF4B224E905CC2C8CF8EAF05"
       ],
       "source_urls": [
+        "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027",
         "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026"
       ],
       "occurrences": [
@@ -104,34 +108,34 @@
           ]
         },
         {
-          "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_ID_eid-al-fitr_2027_2027-03-09",
+          "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_ID_eid-al-fitr_2027_2027-03-10",
           "occurrence_year": 2027,
-          "starts_on": "2027-03-09",
-          "ends_on": "2027-03-10",
+          "starts_on": "2027-03-10",
+          "ends_on": "2027-03-11",
           "calendar_system": "islamic",
           "timezone": "Asia/Jakarta",
           "date_status": "estimated",
           "source_ids": [
-            "src_39A688A39492D687A8C1581D"
+            "src_DC7ACA22D1E8BB68116C3ED8"
           ],
           "source_urls": [
-            "https://kemenag.go.id/en/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb"
+            "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027"
           ]
         }
       ],
       "next_occurrence": {
-        "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_ID_eid-al-fitr_2027_2027-03-09",
+        "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_ID_eid-al-fitr_2027_2027-03-10",
         "occurrence_year": 2027,
-        "starts_on": "2027-03-09",
-        "ends_on": "2027-03-10",
+        "starts_on": "2027-03-10",
+        "ends_on": "2027-03-11",
         "calendar_system": "islamic",
         "timezone": "Asia/Jakarta",
         "date_status": "estimated",
         "source_ids": [
-          "src_39A688A39492D687A8C1581D"
+          "src_DC7ACA22D1E8BB68116C3ED8"
         ],
         "source_urls": [
-          "https://kemenag.go.id/en/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb"
+          "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027"
         ]
       }
     },
@@ -145,10 +149,14 @@
       "date_range_end": null,
       "popularity_rank": 1,
       "source_ids": [
+        "src_2796891DE8B78E5702FBCEEA",
+        "src_E7BB0316AB8705F4A5538D81",
         "src_D9B6EF3BF518AA89DD461DDC",
         "src_2CCB9840E911C41E9DE25EF4"
       ],
       "source_urls": [
+        "https://sihat.kemenag.go.id/kalender-hijriah",
+        "https://khgt.muhammadiyah.or.id/kalendar-hijriah",
         "https://kemenag.go.id/pers-rilis/pemerintah-tetapkan-1-ramadan-1447-h-jatuh-pada-19-februari-2026-ELDWq",
         "https://kemenag.go.id/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb"
       ],
@@ -174,16 +182,16 @@
           "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_ID_ramadan_2027_2027-02-08",
           "occurrence_year": 2027,
           "starts_on": "2027-02-08",
-          "ends_on": "2027-03-08",
+          "ends_on": "2027-03-09",
           "calendar_system": "islamic",
           "timezone": "Asia/Jakarta",
           "date_status": "estimated",
           "source_ids": [
-            "src_94FFB000B0BB8ADEC36AD1BA",
+            "src_2796891DE8B78E5702FBCEEA",
             "src_39A688A39492D687A8C1581D"
           ],
           "source_urls": [
-            "https://kemenag.go.id/en/pers-rilis/pemerintah-tetapkan-1-ramadan-1447-h-jatuh-pada-19-februari-2026-ELDWq",
+            "https://sihat.kemenag.go.id/kalender-hijriah",
             "https://kemenag.go.id/en/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb"
           ]
         }
@@ -192,16 +200,16 @@
         "occurrence_id": "occ_obs_top_01KZXQ6BSDEE4S0X0YWV3Y6E2Z_ID_ramadan_2027_2027-02-08",
         "occurrence_year": 2027,
         "starts_on": "2027-02-08",
-        "ends_on": "2027-03-08",
+        "ends_on": "2027-03-09",
         "calendar_system": "islamic",
         "timezone": "Asia/Jakarta",
         "date_status": "estimated",
         "source_ids": [
-          "src_94FFB000B0BB8ADEC36AD1BA",
+          "src_2796891DE8B78E5702FBCEEA",
           "src_39A688A39492D687A8C1581D"
         ],
         "source_urls": [
-          "https://kemenag.go.id/en/pers-rilis/pemerintah-tetapkan-1-ramadan-1447-h-jatuh-pada-19-februari-2026-ELDWq",
+          "https://sihat.kemenag.go.id/kalender-hijriah",
           "https://kemenag.go.id/en/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb"
         ]
       }
@@ -455,6 +463,7 @@
   ],
   "relations": [],
   "source_ids": [
+    "src_2796891DE8B78E5702FBCEEA",
     "src_2CCB9840E911C41E9DE25EF4",
     "src_39A688A39492D687A8C1581D",
     "src_61C0AF4EB476D7696D14CD37",
@@ -464,10 +473,14 @@
     "src_94FFB000B0BB8ADEC36AD1BA",
     "src_CAEA7E7ACF0B1F47F0C4F0C9",
     "src_D9B6EF3BF518AA89DD461DDC",
+    "src_DC7ACA22D1E8BB68116C3ED8",
+    "src_E7BB0316AB8705F4A5538D81",
+    "src_EC47C5BE7FCB5DBEEF81C681",
     "src_F5046CF0B0C8BCC5BD283FFA",
     "src_FF4B224E905CC2C8CF8EAF05"
   ],
   "source_urls": [
+    "https://sihat.kemenag.go.id/kalender-hijriah",
     "https://kemenag.go.id/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb",
     "https://kemenag.go.id/en/nasional/kenapa-perlu-sidang-isbat-awal-ramadan-syawal-dan-zulhijjah-ini-penjelasan-kemenag-7x8Mb",
     "https://documents.doptcirculars.nic.in/D2/D02est/Holiday%20list%202027Cj0HU.PDF",
@@ -477,12 +490,15 @@
     "https://kemenag.go.id/en/pers-rilis/pemerintah-tetapkan-1-ramadan-1447-h-jatuh-pada-19-februari-2026-ELDWq",
     "https://www.nx.gov.cn/zwgk/qzfwj/202512/t20251216_5110308.html",
     "https://kemenag.go.id/pers-rilis/pemerintah-tetapkan-1-ramadan-1447-h-jatuh-pada-19-februari-2026-ELDWq",
+    "https://www.setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2027",
+    "https://khgt.muhammadiyah.or.id/kalendar-hijriah",
+    "https://www.nx.gov.cn/zwgk/qzfwj/202612/t20261217_5438597.html",
     "https://dfe.gov.in/uploads/documents/list-of-gazetted-holidays-2026.pdf",
     "https://setneg.go.id/baca/index/inilah_skb_3_menteri_libur_nasional_dan_cuti_bersama_2026",
     "https://legis.senado.leg.br/norma/542212",
     "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1518158",
     "https://www8.cao.go.jp/chosei/shukujitsu/gaiyou.html"
   ],
-  "content_updated_at": "2026-12-22T13:15:10.229Z",
-  "content_hash": "4cb2a69a9db69a48c771db420a121159f562325dfb8466d8f05a90389a3cb4f4"
+  "content_updated_at": "2026-12-23T13:04:54.446Z",
+  "content_hash": "86603e131fcbf9f8668d3482cb424c2bad4eddf77c2054621ee08b0d5652ad06"
 }
