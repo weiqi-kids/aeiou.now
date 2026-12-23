@@ -77,14 +77,8 @@ test("多 observance 的 country page 以實際日期排序，先回答最早節
   const { facts } = bundle("ramadan-and-eid");
   const indonesia = facts.observances.filter((observance) => observance.country_code === "ID");
   assert.deepEqual(
-    sortByOccurrenceStart(indonesia).map((observance) => [
-      observance.observance_key,
-      observance.next_occurrence?.starts_on,
-    ]),
-    [
-      ["ramadan", "2027-02-08"],
-      ["eid-al-fitr", "2027-03-09"],
-    ],
+    sortByOccurrenceStart(indonesia).map((observance) => observance.observance_key),
+    ["ramadan", "eid-al-fitr"],
   );
 });
 

@@ -26,6 +26,7 @@ import { countryFlag, calendarDate } from '../../../lib/format.mjs';
 import { paragraphs } from '../../../lib/prose.mjs';
 import { longWeekendsFor, holidayDayCounts } from '../../../lib/holidays.mjs';
 import { withBase } from '../../../lib/paths.mjs';
+import { titleDatesFor } from '../../../lib/title-dates.mjs';
 import { seoCopy, fillTemplate, compactDescription, sourceLabel, sourceLabels, SITE_OVERVIEW_IMAGE_PATH } from '../../../lib/seo.mjs';
 import { holidayCountries, holidayCellsFor, holidaysFor, undatedFor, holidaySystemNote, holidayYearNote, topicsByDate, YEARS } from '../../../lib/holidays.mjs';
 
@@ -113,8 +114,11 @@ const heading = fillTemplate(t('holidays.heading'), { year, country: label });
 // 「新年份公告出來就自動長出來」。host 走 Astro.site(該站正式網域),只換 scheme。
 const subscribeUrl = new URL(withBase(`holidays/${code.toLowerCase()}.ics`), Astro.site).href.replace(/^https?:/, 'webcal:');
 
+// 有手寫「標題帶日期」文案的頁(lib/title-dates.mjs)優先;日期對不上資料時回 null,走模板。
+const datedCopy = titleDatesFor(`holidays/${code.toLowerCase()}/${year}`, Object.fromEntries(rows.map((r) => [r.key, r.starts_on])));
+
 // description 第一句要給答案(2026-08-26 紅線:description 不得等於 title,且第一句要說出這頁有什麼)。
-const description = compactDescription([
+const description = datedCopy?.description ?? compactDescription([
   fillTemplate(t('holidays.lead'), { year, country: label, statutory: String(statutory) }),
   // 2026-12-22:原本接前三列的名稱(台灣會印出不放假的消防節);改給查的人要的連假起迄。
   topRuns.join(copy.listSep),
@@ -137,7 +141,7 @@ const holidaySourceLabels = sourceLabels(allSources);
 ---
 
 <BaseLayout
-  title={heading}
+  title={datedCopy?.title ?? heading}
   description={description}
   pageLocales={pageLocales}
   pageType="CollectionPage"

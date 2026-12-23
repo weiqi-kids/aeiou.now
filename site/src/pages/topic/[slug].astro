@@ -42,6 +42,7 @@ import { LOCALE, MARKET_CITY, MARKET_COUNTRY, REACTION_SET } from '../../lib/con
 import { calendarDate, dateTime, countryFlag } from '../../lib/format.mjs';
 import { withBase } from '../../lib/paths.mjs';
 import { compactDescription, fillTemplate, seoCopy, sourceLabel, sourceLabels, SITE_NAME } from '../../lib/seo.mjs';
+import { observanceDates, titleDatesFor } from '../../lib/title-dates.mjs';
 import { calendarLinks, icsFileName } from '../../lib/calendar.mjs';
 import { plainText, emphasisParts } from '../../lib/emphasis.mjs';
 import { summaryLead } from '../../lib/summary.mjs';
@@ -370,9 +371,11 @@ const suffixTemplate = countries.length > 0
 const titleSuffix = worldCountries.length > 0
   ? fillTemplate(suffixTemplate, { count: worldCountries.length })
   : copy.metaSuffix;
-const pageTitle = titleYear
+// 有手寫「標題帶日期」文案的頁(lib/title-dates.mjs)優先;日期對不上資料時回 null,走模板。
+const datedCopy = titleDatesFor(`topic/${facts?.slug}`, observanceDates(observances));
+const pageTitle = datedCopy?.title ?? (titleYear
   ? `${searchTitle} ${titleYear}${copy.titleSep}${titleSuffix}${copy.titleSep}${SITE_NAME}`
-  : `${searchTitle}${copy.titleSep}${titleSuffix}${copy.titleSep}${SITE_NAME}`;
+  : `${searchTitle}${copy.titleSep}${titleSuffix}${copy.titleSep}${SITE_NAME}`);
 
 // description 的第一句是**這個站的讀者搜這個 Topic 時、問的那一國**的制度答案。
 //
@@ -507,7 +510,7 @@ const leadDateWithStatus = leadDateText && leadStatus
   : leadDateText;
 const homeLead = withLeadDate(countrySentence(leadCountryEntry), leadDateWithStatus)
   || dateSentence;
-const metaDescription = compactDescription([
+const metaDescription = datedCopy?.description ?? compactDescription([
   homeLead,
   countrySentence(homeCountryEntry),
   whatAnswer,

@@ -42,6 +42,7 @@ import {
 import { holidayCellsFor, holidayStatusOn } from '../../../lib/holidays.mjs';
 import { isSeoHoldout } from '../../../lib/seo-holdout.mjs';
 import { sortByOccurrenceStart } from '../../../lib/topic-dates.mjs';
+import { observanceDates, titleDatesFor } from '../../../lib/title-dates.mjs';
 
 export function getStaticPaths() {
   const out = [];
@@ -138,7 +139,9 @@ const datedStatuses = orderedObservances
 const titleStatus = datedStatuses.length > 0 && datedStatuses.every((s) => s && s === datedStatuses[0])
   ? statusLabel(datedStatuses[0])
   : null;
-const pageTitle = [
+// 有手寫「標題帶日期」文案的頁(lib/title-dates.mjs)優先;日期對不上資料時回 null,走模板。
+const datedCopy = titleDatesFor(`topic/${facts.slug}/${code.toLowerCase()}`, observanceDates(orderedObservances));
+const pageTitle = datedCopy?.title ?? [
   year ? `${lead} ${year}` : lead,
   ...(titleStatus ? [titleStatus] : []),
   ...(lead === countryTopic ? [] : [countryTopic]),
@@ -188,7 +191,7 @@ const dateAnswer = dateSummary ? `${lead}${copy.colon}${dateSummary}${copy.endMa
 // ② check-rendered-depth 的 D1 不准兩個可索引頁共用同一段 description ——
 // 本市場那一格的散文與 Topic 頁的 lead 是同一段(實測 11 頁撞號),不換開頭就撞。
 // 沒有日期的格子(制度型、regional note)改用 h1 的問句當開頭,同樣不會與 Topic 頁重複。
-const metaDescription = compactDescription([
+const metaDescription = datedCopy?.description ?? compactDescription([
   dateAnswer || heading,
   plainText(answer),
 ].join(' '));
@@ -254,7 +257,7 @@ const schema = {
         <dl class="facts">
           <div>
             <dt>{t('topic.local_date')}</dt>
-            <dd>{dateLine(observance) || t('topic.date_unavailable')}</dd>
+            <dd>{dateLine(observance) || t('topic.date_unavailable')}{datedCopy && observance.next_occurrence?.date_status === 'estimated' && `${copy.parenOpen}${t('topic.date_estimated')}${copy.parenClose}`}</dd>
           </div>
           {dateRuleText(i18n, observance) && (
             <div>
