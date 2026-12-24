@@ -1,0 +1,18 @@
+---
+import { t } from '../lib/i18n.mjs';
+import { photoAlt } from '../lib/photos.mjs';
+
+interface Props {
+  photo: Record<string, any>;
+  /** 圖說已經印在別處時,開頭改放這個短標(例如國名) */
+  label?: string;
+}
+const { photo, label } = Astro.props;
+---
+<span>{label ?? photoAlt(photo)}</span>{' '}<span class="by">{label ? '' : `${t('photo.by')} `}<a href={photo.source} rel="noopener" target="_blank">{photo.author}</a>{' '}{photo.licenseUrl
+  ? <a href={photo.licenseUrl} rel="noopener license" target="_blank">{photo.license}</a>
+  : photo.license}</span>
+<style>
+  a { color: inherit; text-decoration-thickness: 0.0625rem; }
+  a:hover { color: var(--color-primary); }
+</style>

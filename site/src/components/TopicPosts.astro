@@ -224,8 +224,13 @@ const postsConfigJson = JSON.stringify(postsConfig).replace(/</g, '\\u003c');
         if (!live) return;
         live.textContent = '';
         if (data.posts.length === 0) {
-          // 空 ≠ 關閉:動態層是好的,只是這個看板還沒有人發言 → 印空狀態 + 進 Topic 頁的入口
+          // 空 ≠ 關閉:動態層是好的,只是這個看板還沒有人發言。
+          // 2026-12 改版:清單上不再逐張印「還沒有人發言」—— 實測首頁 40 列有 38 列是空的,
+          // 右半邊整排都是同一句話。發言入口在 Topic 頁自己的討論室。
           live.appendChild(renderEmpty(cfg));
+          setPostsState(root, 'open');
+          root.hidden = true;
+          return;
         } else {
           data.posts.forEach((post) => live.appendChild(renderPost(post, cfg, api)));
         }
@@ -263,56 +268,21 @@ const postsConfigJson = JSON.stringify(postsConfig).replace(/</g, '\\u003c');
 </script>
 
 <style>
-  /* 靠一條主色直線表示「這些貼文屬於旁邊(窄螢幕是上面)那個看板」。
-     兩欄並排時它同時當左右欄的分界;直線變灰 = 這一次拿不到資料。 */
+  /* 有人發言才佔版面。載入中與沒有貼文時高度是 0 —— 不用 display:none,
+     因為 IntersectionObserver 觀察不到沒有盒子的元素,會永遠不發請求。 */
   .posts {
-    border-inline-start: 0.1875rem solid var(--color-accent);
-    padding: 0.25rem 0 0.75rem 0.875rem;
-    margin-block-end: 1rem;
+    margin-block-start: 0.75rem;
+    padding-inline-start: 0.875rem;
+    border-inline-start: 0.25rem solid var(--color-signal);
   }
-  .posts-noscript {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--color-ink-muted);
-  }
-  /* 載入中:邊線維持中性(還不知道結果),不長得像錯誤 */
   .posts[data-room-state='loading'] {
-    border-inline-start-color: var(--color-line-strong);
-  }
-  .posts-loading-text {
-    margin: 0 0 0.4rem;
-    font-size: var(--text-xs);
-    color: var(--color-ink-muted);
+    block-size: 0;
+    margin: 0;
+    border: 0;
+    overflow: hidden;
   }
   .posts-skeleton {
-    display: grid;
-    gap: 0.4rem;
-    max-inline-size: 26rem;
-  }
-  .posts-skeleton-bar {
-    display: block;
-    block-size: 0.875rem;
-    border-radius: var(--radius-sm);
-    background: var(--color-line);
-    animation: posts-skeleton-pulse 1.4s ease-in-out infinite;
-  }
-  .posts-skeleton-bar:nth-child(2) {
-    inline-size: 68%;
-    animation-delay: 0.15s;
-  }
-  @keyframes posts-skeleton-pulse {
-    0%,
-    100% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0.45;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .posts-skeleton-bar {
-      animation: none;
-    }
+    display: none;
   }
   .posts :global(.post) {
     padding-block: 0.625rem;
@@ -328,7 +298,8 @@ const postsConfigJson = JSON.stringify(postsConfig).replace(/</g, '\\u003c');
   /* 同 DiscussionRoom:本體是 Markdown 安全子集產生的區塊,不再是單一 <p>。 */
   .posts :global(.post-content) {
     margin: 0 0 0.35rem;
-    font-size: var(--text-base);
+    font-size: var(--text-sm);
+    line-height: 1.6;
     overflow-wrap: break-word;
   }
   .posts :global(.post-content > :first-child) { margin-block-start: 0; }

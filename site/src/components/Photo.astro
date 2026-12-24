@@ -1,0 +1,54 @@
+---
+// 有授權紀錄的實拍照片(清單、作者、授權在 lib/photos.mjs)。
+// 圖說 = 地點與內容(七語各一份)+ 作者與授權連結;CC BY／BY-SA 要求標示,所以不能關掉,
+// 只有把標示集中印在別處時才傳 caption={false}(Topic 頁的七地對照)。
+import { withBase } from '../lib/paths.mjs';
+import { photoAlt, photoSrc, photoSrcset } from '../lib/photos.mjs';
+import PhotoCredit from './PhotoCredit.astro';
+
+interface Props {
+  photo: Record<string, any>;
+  sizes: string;
+  eager?: boolean;
+  caption?: boolean;
+}
+const { photo, sizes, eager = false, caption = true } = Astro.props;
+---
+
+<figure class="photo">
+  <img
+    src={withBase(photoSrc(photo))}
+    srcset={photoSrcset(photo, withBase)}
+    sizes={sizes}
+    alt={photoAlt(photo)}
+    width={photo.w}
+    height={photo.h}
+    style={photo.focus ? `object-position:${photo.focus}` : undefined}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+  />
+  {caption && <figcaption><PhotoCredit photo={photo} /></figcaption>}
+</figure>
+
+<style>
+  .photo {
+    margin: 0;
+    min-width: 0;
+  }
+  .photo img {
+    display: block;
+    inline-size: 100%;
+    block-size: var(--photo-h, auto);
+    aspect-ratio: var(--photo-ratio, auto);
+    object-fit: cover;
+    background: var(--color-wash);
+  }
+  figcaption {
+    margin-block-start: 0.5rem;
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
+  }
+</style>

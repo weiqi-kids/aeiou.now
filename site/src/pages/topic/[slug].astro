@@ -37,10 +37,15 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import DiscussionRoom from '../../components/DiscussionRoom.astro';
 import QuestionCard from '../../components/QuestionCard.astro';
+import Photo from '../../components/Photo.astro';
+import PhotoCredit from '../../components/PhotoCredit.astro';
 import { t } from '../../lib/i18n.mjs';
 import { LOCALE, MARKET_CITY, MARKET_COUNTRY, REACTION_SET } from '../../lib/config.mjs';
-import { calendarDate, dateTime, countryFlag } from '../../lib/format.mjs';
+import { calendarDate, dateTime } from '../../lib/format.mjs';
 import { withBase } from '../../lib/paths.mjs';
+import { bigDate, countryLang } from '../../lib/big-date.mjs';
+import { plainLabel, withoutArrow } from '../../lib/plain-label.mjs';
+import { photoFor, photoSrc, photoSrcset, photoAlt, photoPlace, countryPhotos } from '../../lib/photos.mjs';
 import { compactDescription, fillTemplate, seoCopy, sourceLabel, sourceLabels, SITE_NAME } from '../../lib/seo.mjs';
 import { observanceDates, titleDatesFor } from '../../lib/title-dates.mjs';
 import { calendarLinks, icsFileName } from '../../lib/calendar.mjs';
@@ -100,7 +105,9 @@ const heroSources = coverHeroSources(facts && facts.slug);
 // 所以 preload 也**必須逐版本各給一筆、media 與 <source> 完全互補** ——
 // 少一筆或條件寫錯,瀏覽器會兩個檔都抓,比不 preload 還糟。
 // 兩個 <source> 都不存在時就不發 preload(<img> 那個 PNG 不值得搶頻寬)。
-const heroPreloads = [
+// 2026-12 改版:有實拍照片的 Topic,頁首換成照片(og:image 仍是原本的封面,分享與結構化資料不變)。
+const headPhoto = photoFor(facts?.slug, 'head');
+const heroPreloads = headPhoto ? [] : [
   heroSources.w800 && { href: withBase(heroSources.w800), type: 'image/webp', media: '(max-width: 767px)' },
   heroSources.w1200 && { href: withBase(heroSources.w1200), type: 'image/webp', media: '(min-width: 768px)' },
 ].filter(Boolean);
@@ -163,7 +170,7 @@ const regionalAnchor = (note) => `regional-${note.country_code.toLowerCase()}`;
 // 名單空的 Topic(長青、還沒建國家資料)發文框就不長選單,行為與過去一樣。
 const askCountries = worldCountries.map((country) => ({
   code: country.country_code,
-  flag: countryFlag(country.country_code),
+  flag: '',
   name: countryName(country.country_code),
 }));
 
@@ -576,6 +583,10 @@ const answerRows = answerFirst([
       : countryName(observance.country_code),
     key: observance.observance_id,
     anchor: observanceAnchor(observance),
+    // 放不放假:年度假日表查得到、日期已確認才印(同 title/description 那一套判準)
+    law: observance.next_occurrence?.date_status === 'confirmed'
+      ? holidayStatusOn(observance.country_code, observance.next_occurrence.starts_on)
+      : null,
     basis: dateRuleText(i18n, observance),
     when: observance.next_occurrence
       ? `${calendarDate(observance.next_occurrence.starts_on)}`
@@ -602,7 +613,22 @@ const answerRows = answerFirst([
 // 整個 Topic 一筆都沒有時就不要出這一欄——整欄「—」是死欄位。
 const hasBasisColumn = answerRows.some((row) => row.basis);
 
+// 七地對照:每一列都有該國該節日的實拍照片時,表格改排成照片長條(同一張 <table>,只換版面)。
+// 少一張就退回一般表格 —— 不拿別國或別的節日的照片頂替。
+const placePhotos = countryPhotos(facts?.slug);
+const asStrips = answerRows.length >= 4
+  && !hasBasisColumn
+  && new Set(answerRows.map((row) => row.country_code)).size === answerRows.length
+  && answerRows.every((row) => placePhotos[row.country_code]);
+// 頁首的大日期 = 摘要第一句講的那一國(leadCountryEntry)的下一次
+const headDate = leadCountryEntry?.next_occurrence?.date_status === 'confirmed'
+  ? leadCountryEntry.next_occurrence.starts_on
+  : null;
+
 const related = relatedTopics(topicId, 4);
+// 四個都有實拍照片才放圖,缺一個就整排只放名稱 —— 有圖沒圖混排會參差不齊。
+const relatedPhotos = related.map((topic) => photoFor(topic.slug, 'home'));
+const relatedWithPhotos = relatedPhotos.length > 0 && relatedPhotos.every(Boolean);
 const eventSchema = events.map((event) => ({
   '@type': 'Event',
   name: event.name,
@@ -677,19 +703,21 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
   redirectTo={aliasFor ? withBase(`topic/${aliasFor}/`) : null}
   structuredData={topicSchema}
   preloadImages={heroPreloads.length ? heroPreloads : null}
+  wide
 >
   <article class="topic" data-topic-slug={facts?.slug}>
     <!-- 頁首 = 第一屏的上半:cover 圖 + 七語系的 lede 並陳 + 「🌎 全世界怎麼過」的連結。
          header 內沒有 <ul>,也沒有另開的語系方格區塊——七段 lede 就疊在 .head-primary 裡。 -->
     <header class="topic-head">
-      <div class="head-main">
+      <div class="head-main shell">
         {/* LCP 元素。<picture> 由窄到寬,瀏覽器取第一個 media 命中的 —— 手機拿 800×450
             的 WebP,桌機拿 1200×675 的,兩個都沒有才退回 PNG。
             PNG 留著不只是備胎:og:image 指的就是它,而社群平台的爬蟲對 WebP 的支援
             仍然不一致。width/height 一律寫原圖比例,佔位才不會造成 CLS。
             ⚠ 註解不能放在 `{cond && (` 之後的第一個位置 —— 那會把一個 JSX 運算式
             拆成兩個,Astro 編譯直接失敗(2026-08-22 踩過)。 */}
-        {coverSrc && (
+        {headPhoto && <div class="topic-cover topic-cover--photo"><Photo photo={headPhoto} eager sizes="(max-width: 1023px) 100vw, 55vw" /></div>}
+        {!headPhoto && coverSrc && (
           <figure class="topic-cover">
             <picture>
               {heroSources.w800 && (
@@ -701,13 +729,13 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
           </figure>
         )}
         <div class="head-primary">
+          {headDate && <p class="head-date"><time datetime={headDate}>{bigDate(headDate)}</time></p>}
           {/* 標題與「🌎 全世界怎麼過 ↓」排同一行(2026-08-11 用戶指示) */}
           <div class="head-title-row">
             <h1>{title}</h1>
             {worldCountries.length > 0 && (
               <a class="section-link" href="#world">
-                <span class="section-emoji" aria-hidden="true">🌎</span>
-                {t('topic.how_world_celebrates')} <span aria-hidden="true">↓</span>
+                {t('topic.how_world_celebrates')}
               </a>
             )}
           </div>
@@ -731,6 +759,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
     </header>
 
     <section class="topic-answers" id="answers">
+      <div class="shell">
       <div class="section-head">
         <h2>{copy.answers}</h2>
       </div>
@@ -746,7 +775,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
       {answerRows.length === 0 ? (
         <p class="answer-empty">{copy.noDate}</p>
       ) : (
-        <table class="answer-table">
+        <table class:list={['answer-table', asStrips && 'answer-table--strips']} role="table">
           {/* 兩個問句都留在畫面上:caption =「各地怎麼過?」,日期欄的表頭 =「什麼時候?」
               —— FAQPage 的問題字串必須對得上頁面看得到的東西。 */}
           <caption>{copy.where}</caption>
@@ -759,24 +788,45 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
           </thead>
           <tbody>
             {answerRows.map((row) => (
-              <tr>
-                <th scope="row" class="answer-country">
+              <tr role="row">
+                <th scope="row" role="rowheader" class="answer-country">
                   <a href={`#${row.anchor}`}>
-                    <span class="answer-flag" aria-hidden="true">{countryFlag(row.country_code)}</span>
-                    {row.label}
+                    {asStrips && (
+                      <img
+                        class="answer-photo"
+                        src={withBase(photoSrc(placePhotos[row.country_code]))}
+                        srcset={photoSrcset(placePhotos[row.country_code], withBase)}
+                        sizes="(max-width: 1023px) 62vw, 700px"
+                        alt={photoAlt(placePhotos[row.country_code])}
+                        width={placePhotos[row.country_code].w}
+                        height={placePhotos[row.country_code].h}
+                        style={placePhotos[row.country_code].focus ? `object-position:${placePhotos[row.country_code].focus}` : undefined}
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    )}
+                    <span class="answer-label">{row.label}</span>
                   </a>
                 </th>
-                <td class="answer-when" data-label={copy.when}>
+                <td role="cell" class="answer-when" data-label={copy.when}>
                   {row.when}
                   {row.note && <span class="answer-note">{row.note}</span>}
+                  {row.law && <span class:list={['answer-law', ['statutory', 'discretionary'].includes(row.law) && 'is-off']}>{t(`holidays.status_${row.law}`)}</span>}
+                  {asStrips && <span class="answer-place">{photoPlace(placePhotos[row.country_code])}</span>}
                 </td>
                 {hasBasisColumn && (
-                  <td class="answer-basis" data-label={t('topic.col_basis')}>{row.basis || '—'}</td>
+                  <td role="cell" class:list={['answer-basis', !row.basis && 'is-blank']} data-label={t('topic.col_basis')}>{row.basis || '—'}</td>
                 )}
               </tr>
             ))}
           </tbody>
         </table>
+      )}
+      {asStrips && (
+        <details class="answer-credits" open data-fold-narrow>
+          <summary>{t('photo.by')}</summary>
+          {answerRows.map((row) => <span><PhotoCredit photo={placePhotos[row.country_code]} label={countryName(row.country_code)} /></span>)}
+        </details>
       )}
       {(leadCalendarHref || hasQuestionCell) && (
         <p class="answer-actions">
@@ -786,31 +836,34 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
               data-answer-country={leadCountryEntry.country_code}
               data-answer-year={leadCalendarYear}
               href={leadCalendarHref}
-            >{fillTemplate(t('topic.country_calendar'), { year: leadCalendarYear })}</a>
+            >{withoutArrow(fillTemplate(t('topic.country_calendar'), { year: leadCalendarYear }))}</a>
           )}
           {hasQuestionCell && (
             <a
               data-answer-action="topic-questions"
               data-answer-topic={facts.slug}
               href={withBase(`questions/${facts.slug}/`)}
-            >{t('q.topic_questions')}</a>
+            >{withoutArrow(t('q.topic_questions'))}</a>
           )}
         </p>
       )}
+      </div>
       {topicQuestion && (
         <div class="answer-question">
-          <QuestionCard question={topicQuestion} heading={t('q.inline_title')} />
+          <div class="shell"><QuestionCard question={topicQuestion} heading={plainLabel(t('q.inline_title'))} /></div>
         </div>
       )}
       {/* 回報錯誤或補充(2026-08-21)。放在事實表底下 —— 讀者發現不對的地方就是在這裡。
           它不另開端點:按下去會把前綴插進討論室的發文框並捲過去,更正因此是公開的、
           可以被接著討論的(這是主題頁論壇)。沒有 JS 時整顆按鈕不出現,不做一個按了沒反應的東西。 */}
-      <p class="answers-report" hidden data-report-issue>
+      <p class="answers-report shell" hidden data-report-issue>
         <button class="report-issue-btn" type="button">{t('topic.report_issue')}</button>
         <span class="report-issue-hint">{t('topic.report_issue_hint')}</span>
       </p>
       <script is:inline>
-        (function () {
+        // 要等整頁解析完再找討論室:這支 script 在 HTML 裡排在討論室前面,就地執行一定找不到
+        // (2026-12 實測:線上按鈕靠 display:flex 蓋過 hidden 才看得到,但按了沒反應)。
+        document.addEventListener('DOMContentLoaded', function () {
           var wrap = document.querySelector('[data-report-issue]');
           if (!wrap) return;
           // 等討論室真的開了(發文框已經在頁面上)才讓按鈕出現;打不開就沒有地方可以送,不出現。
@@ -819,7 +872,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
           wrap.querySelector('button').addEventListener('click', function () {
             document.dispatchEvent(new CustomEvent('aeiou:report-issue', { detail: {} }));
           });
-        })();
+        });
       </script>
     </section>
 
@@ -828,18 +881,17 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
          免得視覺順序與 tab 焦點順序對不上。 -->
     <script type="application/json" data-card-reactions-config set:html={cardReactionsConfigJson} />
 
-    <div class:list={['topic-zones', localZonesEmpty && 'zones-solo']}>
+    <div class:list={['topic-zones', 'shell', localZonesEmpty && 'zones-solo']}>
       <div class="zone-col">
         <section class="zone-local" id="nearby">
           <div class="section-head">
-            <h2><span class="section-emoji" aria-hidden="true">📍</span>{t('topic.near_you')}</h2>
+            <h2>{t('topic.near_you')}</h2>
           </div>
           {places.length === 0 && <p class="empty">{t('common.empty')}</p>}
           <ul class="card-list">
             {places.map((pl) => (
               <li class="mini-card">
                 <h3>
-                  <span class="mini-flag" aria-hidden="true">{countryFlag(pl.country_code)}</span>
                   {pl.name}
                 </h3>
                 {pl.descriptions && pl.descriptions[LOCALE] && <p>{pl.descriptions[LOCALE]}</p>}
@@ -862,14 +914,14 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
 
         <section class="zone-local" id="events">
           <div class="section-head">
-            <h2><span class="section-emoji" aria-hidden="true">🎉</span>{t('topic.events')}</h2>
+            <h2>{t('topic.events')}</h2>
           </div>
           {events.length === 0 && <p class="empty">{t('common.empty')}</p>}
           <ul class="card-list">
             {events.map((ev) => (
               <li class="mini-card">
+                {photoFor(ev.event_id, 'event') && <div class="mini-photo"><Photo photo={photoFor(ev.event_id, 'event')} sizes="(max-width: 1023px) 100vw, 45vw" /></div>}
                 <h3>
-                  <span class="mini-flag" aria-hidden="true">{countryFlag(ev.country_code)}</span>
                   {ev.name}
                 </h3>
                 {ev.descriptions && ev.descriptions[LOCALE] && <p>{ev.descriptions[LOCALE]}</p>}
@@ -922,8 +974,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
       <!-- 💬 討論串:這一頁的主體,不是附掛在文章底下的留言區 -->
       <section class="zone-talk" id="talking">
         <div class="section-head">
-          <p class="eyebrow">{t('marker.now')}</p>
-          <h2><span class="section-emoji" aria-hidden="true">💬</span>{t('topic.people_talking')}</h2>
+          <h2>{t('topic.people_talking')}</h2>
         </div>
         <DiscussionRoom topicId={topicId} askCountries={askCountries} />
       </section>
@@ -940,18 +991,17 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
       <!-- 出廠就是 open:沒有 JS 的讀者要能讀到各國怎麼過。
            下面那支 is:inline 的小 script 才把它收起來(有 JS 才有「點了才展開」)。 -->
       <details class="zone-world" id="world" open>
-        <summary class="world-summary">
-          <h2><span class="section-emoji" aria-hidden="true">🌎</span>{t('topic.how_world_celebrates')}</h2>
+        <summary class="world-summary"><div class="shell">
+          <h2>{t('topic.how_world_celebrates')}</h2>
           <nav class="world-countries" aria-label={t('topic.countries_label')}>
             {worldCountries.map((c) => (
               <a class="flag-chip" href={`#${c.kind === 'regional' ? regionalAnchor(c) : observanceAnchor(c)}`}>
-                <span class="flag-glyph" aria-hidden="true">{countryFlag(c.country_code)}</span>
                 <span class="flag-name">{countryName(c.country_code)}</span>
               </a>
             ))}
           </nav>
-        </summary>
-        <ul class="country-list">
+        </div></summary>
+        <ul class="country-list shell">
           {observances.map((c) => (
             <li class="country" id={observanceAnchor(c)}>
               <div class="country-when">
@@ -975,13 +1025,12 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
               </div>
               <div class="country-body">
                 <h3 class="country-name">
-                  <span class="country-flag" aria-hidden="true">{countryFlag(c.country_code)}</span>
                   {/* 逐國頁(2026-08-26):h3 本身就是那一頁的標題,連結掛在它身上。
                       撐不起獨立頁的格子不長連結(判準見 lib/country-cells.mjs),不會連到 404。 */}
                   {countryCells.includes(c.country_code)
                     ? <a href={withBase(`topic/${facts.slug}/${c.country_code.toLowerCase()}/`)}>{observanceHeading(c)}</a>
                     : observanceHeading(c)}
-                  {!needsLocalName(c) && <span class="local-name">{c.local_name}</span>}
+                  {!needsLocalName(c) && <span class="local-name" lang={countryLang(c.country_code)}>{c.local_name}</span>}
                 </h3>
                 {customsText(i18n, c) && (
                   <p class="country-customs">
@@ -1048,7 +1097,6 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
               </div>
               <div class="country-body">
                 <h3 class="country-name">
-                  <span class="country-flag" aria-hidden="true">{countryFlag(note.country_code)}</span>
                   {countryCells.includes(note.country_code)
                     ? <a href={withBase(`topic/${facts.slug}/${note.country_code.toLowerCase()}/`)}>{countryQuestion(note.country_code, note.kind === 'absence')}</a>
                     : countryQuestion(note.country_code, note.kind === 'absence')}
@@ -1094,29 +1142,43 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
     )}
 
     {sourceUrls.length > 0 && (
-      <section class="topic-sources" id="sources">
+      <section class="topic-sources shell" id="sources">
         <div class="section-head">
           <h2>{copy.sources}</h2>
         </div>
         <p class="source-note">{copy.sourceNote}</p>
+        <details class="source-fold" open data-fold-narrow>
+        <summary>{copy.sourceLink} <span>{sourceUrls.length}</span></summary>
         <ul class="source-list">
           {sourceUrls.map((url) => (
             <li><a data-source-link data-source-url={url} href={url} rel="noopener noreferrer" target="_blank" title={url}>{sourceLabelMap.get(url) || sourceLabel(url)} ↗</a></li>
           ))}
         </ul>
+        </details>
       </section>
     )}
 
+    {/* 手機把長清單收起來(照片標示、來源);HTML 出廠是打開的,沒有 JS 或寬螢幕都看得到全部 */}
+    <script is:inline>
+      (function () {
+        if (window.matchMedia('(min-width: 768px)').matches) return;
+        document.querySelectorAll('[data-fold-narrow]').forEach(function (d) { d.open = false; });
+      })();
+    </script>
+
     {related.length > 0 && (
-      <section class="topic-related" id="related">
+      <section class="topic-related" id="related"><div class="shell">
         <div class="section-head">
           <h2>{copy.related}</h2>
         </div>
-        <ul class="related-list">
-          {related.map((relatedTopic) => (
-            <li><a data-topic-slug={relatedTopic.slug} href={withBase(`topic/${relatedTopic.slug}/`)}>{relatedTopic.title}</a></li>
+        <ul class:list={['related-list', !relatedWithPhotos && 'related-list--plain']}>
+          {related.map((relatedTopic, i) => (
+            <li>
+              {relatedWithPhotos && <Photo photo={relatedPhotos[i]} sizes="(max-width: 767px) 62vw, 25vw" />}
+              <a data-topic-slug={relatedTopic.slug} href={withBase(`topic/${relatedTopic.slug}/`)}>{relatedTopic.title}</a>
+            </li>
           ))}
-        </ul>
+        </ul></div>
       </section>
     )}
   </article>
@@ -1260,539 +1322,380 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
 </script>
 
 <style>
-  .answer-question {
-    margin-block: clamp(1.5rem, 4vw, 2.5rem);
-  }
   .topic > section {
-    margin-block-end: clamp(2.5rem, 6vw, 4rem);
     scroll-margin-block-start: 1rem;
   }
-  .empty {
+  h2 {
+    font-size: var(--text-2xl);
+  }
+  .empty,
+  .answer-empty {
+    margin: 0;
+    font-size: var(--text-sm);
     color: var(--color-ink-muted);
+  }
+
+  /* ── 頁首:照片 | 大日期、標題、答案 ── */
+  .topic-head {
+    margin-block-end: 1.75rem;
+  }
+  .head-main {
+    display: grid;
+    gap: 1rem;
+  }
+  .topic-cover {
+    --photo-ratio: 16 / 10;
+    margin: 0 calc(clamp(1rem, 4vw, 2.5rem) * -1);
+    min-width: 0;
+  }
+  .topic-cover :global(figcaption) {
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+  figure.topic-cover img {
+    display: block;
+    inline-size: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    background: var(--color-wash);
+  }
+  .head-primary {
+    min-width: 0;
+  }
+  .head-date {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-num);
+    font-weight: 800;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+  }
+  .head-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1.25rem;
+    margin-block-end: 0.75rem;
+  }
+  .head-title-row h1 {
+    margin: 0;
+    font-size: var(--text-3xl);
+    line-height: 1.1;
+  }
+  .section-link {
     font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.25rem;
   }
-  .topic-answers {
-    margin-block-start: 1.5rem;
+  .topic-lede {
+    margin: 0;
+    max-width: 38rem;
+    font-size: var(--text-base);
+    line-height: 1.7;
+  }
+  .topic-machine-note {
+    margin: 0.75rem 0 0;
     font-size: var(--text-sm);
+    color: var(--color-ink-muted);
   }
-  .topic-sources,
-  .topic-related {
-    margin-block-end: clamp(2.5rem, 6vw, 4rem);
-    scroll-margin-block-start: 1rem;
+
+  /* ── 快速回答 ── */
+  .topic-answers .section-head {
+    margin-block-end: 0.5rem;
   }
-  /* 「快速回答」= 一國一列的表。窄螢幕先堆疊(表頭以 data-label 顯示在每格前面),
-     ≥768px 才變成真的表格。不橫捲——四欄在手機上橫捲等於沒人看得到後兩欄。 */
   .answer-table {
     width: 100%;
     border-collapse: collapse;
-    margin: 0;
-    background: var(--color-white);
-    box-shadow: var(--shadow-card);
   }
   .answer-table caption {
     text-align: start;
-    margin-block-end: 0.6rem;
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--color-primary);
-  }
-  .answer-table th,
-  .answer-table td {
-    text-align: start;
-    vertical-align: baseline;
-    line-height: 1.55;
-  }
-  .answer-table thead th {
+    margin-block-end: 0.75rem;
     font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-ink-muted);
-  }
-  .answer-country a {
-    color: var(--color-primary);
-    font-weight: 700;
-  }
-  .answer-flag {
-    margin-inline-end: 0.35rem;
-  }
-  .answer-when {
-    color: var(--color-text);
-    font-weight: 600;
-  }
-  .answer-note {
-    display: block;
-    font-size: var(--text-sm);
-    font-weight: 400;
-    color: var(--color-ink-muted);
-  }
-  .answer-basis {
     color: var(--color-ink-soft);
-    font-size: var(--text-sm);
-  }
-  .answer-empty {
-    margin: 0;
-    color: var(--color-ink-soft);
-  }
-  /* ── 窄螢幕:堆疊 ── */
-  .answer-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .answer-table tr {
-    display: block;
-    padding: 0.9rem 1.1rem;
-    border-block-end: 1px solid var(--color-line);
-  }
-  .answer-table tr:last-child {
-    border-block-end: 0;
   }
   .answer-table th,
   .answer-table td {
     display: block;
     padding: 0;
-  }
-  .answer-country {
-    margin-block-end: 0.35rem;
-  }
-  .answer-table td[data-label]::before {
-    content: attr(data-label) '　';
-    color: var(--color-ink-muted);
+    text-align: start;
+    vertical-align: baseline;
+    line-height: 1.5;
     font-size: var(--text-sm);
-    font-weight: 400;
   }
-  /* 沒有內容的格子在堆疊時整格收掉,不留「當地叫法　—」這種空行 */
-  .answer-table td:empty {
+  .answer-table tr {
+    display: block;
+    padding-block: 0.75rem;
+    border-block-start: 0.0625rem solid var(--color-line);
+  }
+  .answer-table thead {
+    position: absolute;
+    inline-size: 0.0625rem;
+    block-size: 0.0625rem;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .answer-country a {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.25;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .answer-country a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.2em;
+  }
+  .answer-note,
+  .answer-law {
+    display: block;
+    font-size: var(--text-xs);
+    font-weight: 400;
+    color: var(--color-ink-soft);
+  }
+  .answer-place {
+    display: block;
+    margin-block-start: 0.35rem;
+    font-weight: 400;
+    color: var(--color-ink-muted);
+  }
+  .answer-law::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: 0.45em;
+    border: 0.125rem solid currentColor;
+  }
+  .answer-law.is-off::before {
+    background: currentColor;
+  }
+  .answer-basis {
+    color: var(--color-ink-soft);
+  }
+  .answer-table td:empty,
+  .answer-basis.is-blank {
     display: none;
   }
-  .source-note,
-  .updated-note {
-    color: var(--color-ink-muted);
-    font-size: var(--text-sm);
-  }
-  /* 來源與相關主題:橫向流排,不是縱向項目符號清單(2026-08-27)。
-     原本一條佔一整行,收成與感恩那一頁光是來源就 16 行、將近 900px 的縱向清單,
-     而每一條只有一個網域那麼寬 —— 右邊九成的版面全是空白。 */
-  .source-list,
-  .related-list {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.25rem;
-    margin: 0;
-    padding-inline-start: 0;
-    list-style: none;
-  }
-  .source-list li,
-  .related-list li {
-    max-width: 100%;
-  }
-  .source-list a,
-  .related-list a,
-  .source-link {
-    color: var(--color-primary);
-    overflow-wrap: anywhere;
-  }
-  .country-sources {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1rem;
-  }
-  .source-link {
-    font-size: var(--text-xs);
-  }
-  .section-emoji {
-    margin-inline-end: 0.4rem;
-  }
-  .section-head .eyebrow {
-    flex: 0 0 100%;
-    color: var(--color-accent-dark);
-  }
 
-  /* ── 頁首 = 第一屏的**上半**(不是整屏)──
-     窄螢幕完全不鎖高;桌機的高度分配關在 @media (min-width: 1024px) 裡:
-     head-main 約佔第一屏 40%,剩下 58% 留給三區塊,所以三區塊在第一眼就看得到。 */
-  .topic-head {
-    display: flex;
-    flex-direction: column;
-    padding-block-end: 1.25rem;
-    margin-block-end: clamp(2rem, 5vw, 3rem);
-    border-block-end: 0.0625rem solid var(--color-line);
+  /* 七張照片接成一條,貼齊畫面兩邊:同一天、七個地方 */
+  .answer-table--strips {
+    display: block;
+    inline-size: 100vw;
+    margin-inline-start: calc(50% - 50vw);
   }
-  .head-main {
-    display: grid;
-    gap: clamp(1.25rem, 3vw, 2rem);
-    align-items: start;
+  .answer-table--strips caption {
+    display: block;
+    padding-inline: max(clamp(1rem, 4vw, 2.5rem), calc((100vw - 85rem) / 2 + 2.5rem));
   }
-  /* cover 圖:16:9(= 1200×675,Google Discover 建議尺寸)。
-     object-fit: cover 讓之後換上的真圖不管內部構圖如何都不會撐歪版面。 */
-  .topic-cover {
-    margin: 0;
-    min-width: 0;
-  }
-  .topic-cover img {
+  .answer-table--strips tbody {
     display: block;
     inline-size: 100%;
-    aspect-ratio: 1200 / 675;
-    object-fit: cover;
-    border-radius: var(--radius-md);
-    background: var(--color-primary-soft);
   }
-  /* 七語系的 lede 全部疊在這一欄裡(沒有另外的語系區塊)。
-     當前站台語系那一段是主角:大一級、對比高;其餘六語降一級接在後面。
-     用視覺層級講「這是你在看的語言」,不寫任何一句「本站有七種語言」。 */
-  /* 機器彙整的說明:一句完整的話,比 lede 弱一階但仍然讀得到 —— 讀者要靠它判斷可信度,
-     不能弱到像頁尾聲明。 */
-  .topic-machine-note {
+  .answer-table--strips tr {
+    display: grid;
+    grid-template-columns: 46% minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    column-gap: 1rem;
+    min-block-size: 8.5rem;
+    padding: 0 1rem 0 0;
+    border: 0;
+    margin-block-end: 0.125rem;
+  }
+  .answer-table--strips .answer-country {
+    display: contents;
+  }
+  .answer-table--strips .answer-country a {
+    display: contents;
+  }
+  .answer-table--strips .answer-photo {
+    grid-row: 1 / span 2;
+    inline-size: 100%;
+    block-size: 0;
+    min-height: 100%;
+    object-fit: cover;
+    background: var(--color-wash);
+  }
+  .answer-table--strips .answer-label {
+    align-self: end;
+    padding-block-start: 0.5rem;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .answer-table--strips .answer-when {
+    grid-column: 2;
+    padding-block: 0.15rem 0.5rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .answer-credits {
     margin: 0.5rem 0 0;
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
+    line-height: 1.5;
     color: var(--color-ink-muted);
   }
-  /* 加入行事曆 / 回報錯誤:同一種「次要動作列」的長相 */
-  .card-calendar,
-  .country-calendar,
-  .answer-actions,
+  .answer-credits summary,
+  .source-fold summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-block-size: 2.25rem;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-text);
+    cursor: pointer;
+    list-style: none;
+  }
+  .answer-credits summary::-webkit-details-marker,
+  .source-fold summary::-webkit-details-marker {
+    display: none;
+  }
+  .answer-credits summary::after,
+  .source-fold summary::after {
+    content: '';
+    inline-size: 0.5rem;
+    block-size: 0.5rem;
+    border-inline-end: 0.125rem solid currentColor;
+    border-block-end: 0.125rem solid currentColor;
+    rotate: 45deg;
+    translate: 0 -0.15rem;
+  }
+  .answer-credits[open] summary::after,
+  .source-fold[open] summary::after {
+    rotate: 225deg;
+    translate: 0 0.1rem;
+  }
+  .answer-credits > span {
+    margin-inline-end: 0.6em;
+  }
+  .answer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 2rem;
+    margin: 1.25rem 0 0;
+    font-size: var(--text-sm);
+    font-weight: 700;
+  }
+  .answer-actions a {
+    color: var(--color-text);
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.1875rem;
+  }
+
+  /* ── 作答:整塊黃底 ── */
+  .answer-question {
+    margin-block-start: 1.75rem;
+    padding-block: 1.5rem 1.25rem;
+    background: var(--color-signal);
+    --q-line: var(--color-signal-deep);
+    --q-soft: var(--color-text);
+  }
   .answers-report {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.35rem 0.75rem;
-    margin: 0.5rem 0 0;
+    gap: 0.25rem 1rem;
+    margin-block: 1rem 0;
+    font-size: var(--text-xs);
   }
-  .card-calendar-label,
-  .report-issue-hint {
-    font-size: var(--text-sm);
-    color: var(--color-ink-muted);
-  }
-  .answers-report {
-    margin-block-start: 1rem;
-  }
-  /* 上面的 display: flex 會蓋掉 hidden 屬性,要明寫 */
   .answers-report[hidden] {
     display: none;
   }
   .report-issue-btn {
     font: inherit;
-    font-size: var(--text-sm);
-    color: var(--color-accent-dark);
+    font-weight: 700;
+    color: var(--color-text);
     background: none;
-    border: 0.0625rem solid var(--color-accent);
-    border-radius: var(--radius-pill);
-    padding: 0.25rem 0.9rem;
+    border: 0;
+    padding: 0.25rem 0;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
     cursor: pointer;
   }
   .report-issue-btn:hover {
-    background: var(--color-accent-soft);
+    color: var(--color-accent-dark);
   }
-
-  .head-primary {
-    min-width: 0;
-    border-inline-start: 0.25rem solid var(--color-accent);
-    padding-inline-start: clamp(0.75rem, 2vw, 1.25rem);
-  }
-  /* 標題與「🌎 全世界怎麼過 ↓」同一行(2026-08-11 用戶指示) */
-  .head-title-row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.5rem 1rem;
-  }
-  .head-title-row h1 {
-    margin: 0;
-  }
-  .head-primary h1 {
-    margin: 0 0 0.5rem;
-  }
-  .topic-lede {
-    font-size: var(--text-sm);
-    line-height: 1.5;
-    color: var(--color-ink-soft);
-    margin: 0 0 0.6rem;
-    max-width: 42rem;
-  }
-  .topic-lede--primary {
-    font-size: var(--text-base);
-    line-height: 1.6;
-    color: var(--color-text);
-    margin-block-end: 0.9rem;
-  }
-  /* 語系標示:段內的一個 inline 標,不另開區塊也不佔一行 */
-  .lang-label {
-    font-size: var(--text-xs);
-    letter-spacing: 0.06em;
+  .report-issue-hint {
     color: var(--color-ink-muted);
-    margin-inline-end: 0.5rem;
-  }
-  /* 「🌎 全世界怎麼過 ↓」:樣式與首頁「看完整排行榜 →」同一種(.section-link) */
-  .section-link {
-    display: inline-block;
-    margin-block-end: 0.75rem;
-    font-size: var(--text-sm);
-    text-decoration: none;
-    color: var(--color-accent-dark);
-    font-weight: 600;
-  }
-  .section-link:hover {
-    text-decoration: underline;
-  }
-  /* ── 🌎 全世界怎麼過(整頁最後一段;<details>:出廠 open,有 JS 才收合) ── */
-  .zone-world {
-    /* 它現在是整頁最後一段,下面的留白由 main 的 padding-block-end 給就夠了 */
-    margin-block-end: 0;
-    scroll-margin-block-start: 1rem;
-  }
-  .world-summary {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1rem;
-    cursor: pointer;
-    border-block-start: 0.125rem solid var(--color-text);
-    padding-block-start: 0.75rem;
-    margin-block: 0 1.5rem;
-    color: var(--color-text);
-    font-size: var(--text-base);
-  }
-  .world-summary h2 {
-    flex: 0 0 auto;
-    margin: 0;
   }
 
-  @media (min-width: 768px) {
-    .answer-table thead {
-      position: static;
-      width: auto;
-      height: auto;
-      overflow: visible;
-      clip-path: none;
-    }
-    .answer-table tr {
-      display: table-row;
-      padding: 0;
-    }
-    .answer-table th,
-    .answer-table td {
-      display: table-cell;
-      padding: 0.7rem 0.9rem;
-      border-block-end: 1px solid var(--color-line);
-    }
-    .answer-table thead th {
-      border-block-end: 2px solid var(--color-primary-line);
-      white-space: nowrap;
-    }
-    .answer-table tbody tr:last-child th,
-    .answer-table tbody tr:last-child td {
-      border-block-end: 0;
-    }
-    .answer-country {
-      white-space: nowrap;
-      margin-block-end: 0;
-    }
-    .answer-table td[data-label]::before {
-      content: none;
-    }
-  }
-  .country-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: 0;
-  }
-  .country {
-    display: grid;
-    gap: 0.5rem 2rem;
-    padding-block: clamp(1rem, 3vw, 1.5rem);
-    border-block-start: 0.0625rem solid var(--color-line);
-    scroll-margin-block-start: 1rem;
-  }
-  .country:first-child {
-    border-block-start: 0;
-    padding-block-start: 0;
-  }
-  .country-when {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.25rem 0.5rem;
-  }
-  .country-date {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    line-height: 1.1;
-    color: var(--color-accent-dark);
-  }
-  .country-date-end {
-    font-family: var(--font-display);
-    font-size: var(--text-base);
-    color: var(--color-accent-dark);
-  }
-  .country-when-label {
-    font-size: var(--text-xs);
-    color: var(--color-ink-muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    flex-basis: 100%;
-  }
-  .country-date-status {
-    font-size: var(--text-xs);
-    color: var(--color-ink-soft);
-  }
-  .country-name {
-    margin: 0 0 0.375rem;
-    color: var(--color-primary);
-  }
-  .country-flag {
-    margin-inline-end: 0.4rem;
-  }
-  .local-name {
-    font-family: var(--font-sans);
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-    margin-inline-start: 0.6rem;
-    font-weight: 400;
-  }
-  .country-customs {
-    margin: 0;
-    max-width: 42rem;
-    font-size: var(--text-sm);
-  }
-
-  /* ── 🇺🇸🇯🇵🇹🇼… 國家導覽:直接在 #world summary 標題右側,不另開區塊 ── */
-  .world-countries {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: flex-end;
-    gap: 0.35rem 0.9rem;
-    margin-inline-start: auto;
-    vertical-align: middle;
-  }
-  .world-countries .flag-chip {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 0.4rem;
-    text-decoration: none;
-    color: var(--color-primary);
-  }
-  .world-countries .flag-chip:hover .flag-name {
-    text-decoration: underline;
-  }
-  .world-countries .flag-glyph {
-    font-size: var(--text-xl);
-    line-height: 1;
-  }
-  .world-countries .flag-name {
-    font-size: var(--text-xs);
-  }
-
-  /* ── 三區塊(左中 📍 #nearby / 左下 🎉 #events / 右 💬 #talking)──
-     窄螢幕(這一層,mobile-first):單欄堆疊,順序照 DOM = 你附近 → 相關活動 → 大家正在聊,
-     **高度完全不鎖**——手機上把區塊鎖死高度再開內部捲動,等於在捲動裡面再捲一層,很難用。
-     桌機的 50/50 與 % 高度全部關在 @media (min-width: 1024px) 裡。
-     這一層是 div 不是 section,所以 `.topic > section` 的間距不會套到裡面的段落,
-     間距一律由這裡的 gap 給,避免最後一段多出一截空白。 */
+  /* ── 你附近、相關活動 | 大家正在聊 ── */
   .topic-zones {
     display: grid;
-    gap: clamp(2.5rem, 6vw, 4rem);
-    margin-block-end: clamp(2.5rem, 6vw, 4rem);
+    gap: 2rem;
+    margin-block: 2rem 2.5rem;
   }
-  .topic-zones section {
-    scroll-margin-block-start: 1rem;
+  .topic-zones h2 {
+    font-size: var(--text-xl);
+  }
+  .topic-zones .section-head {
+    margin-block-end: 0.75rem;
   }
   .zone-col {
     display: grid;
     align-content: start;
-    gap: clamp(2.5rem, 6vw, 4rem);
+    gap: 2rem;
     min-width: 0;
   }
   .zone-talk {
     min-width: 0;
   }
-
-  /* ── 🌎 Ask the World 入口 ── */
-  .ask-link {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    text-decoration: none;
-    color: var(--color-text);
-    background: var(--color-white);
-    border: 0.0625rem solid var(--color-line);
-    border-inline-start: 0.25rem solid var(--color-primary);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
-  }
-  .ask-link:hover {
-    border-inline-start-color: var(--color-accent);
-  }
-  .ask-emoji {
-    font-size: var(--text-xl);
-    line-height: 1;
-  }
-  .ask-body {
-    display: flex;
-    flex-direction: column;
-    gap: 0.15rem;
-    min-width: 0;
-  }
-  .ask-title {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    color: var(--color-primary);
-  }
-  .ask-cta {
-    font-size: var(--text-sm);
-    color: var(--color-ink-soft);
-  }
-  .ask-arrow {
-    margin-inline-start: auto;
-    color: var(--color-accent);
-  }
-
-  /* ── 📍🎉 在地資訊:低權重卡片 ── */
   .card-list {
     list-style: none;
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1rem;
+    gap: 2rem;
   }
-  .mini-card {
-    background: var(--color-white);
-    border: 0.0625rem solid var(--color-line);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
-    box-shadow: var(--shadow-card);
+  .mini-photo {
+    --photo-ratio: 16 / 10;
+    margin-block-end: 1rem;
   }
   .mini-card h3 {
-    font-size: var(--text-lg);
-    margin: 0 0 0.375rem;
-  }
-  .mini-flag {
-    margin-inline-end: 0.4rem;
+    margin: 0 0 0.35rem;
+    line-height: 1.3;
   }
   .mini-card p {
-    font-size: var(--text-sm);
     margin: 0 0 0.5rem;
+    font-size: var(--text-sm);
+    line-height: 1.65;
     color: var(--color-ink-soft);
   }
-  .card-meta {
+  .mini-card .card-meta {
     font-size: var(--text-xs);
     color: var(--color-ink-muted);
   }
+  .card-link,
+  .source-link {
+    color: var(--color-text);
+    text-decoration-color: var(--color-line-strong);
+  }
   .card-link {
     font-size: var(--text-sm);
-    font-weight: 600;
-    color: var(--color-accent-dark);
-    text-decoration: none;
+    font-weight: 700;
   }
-  .card-link:hover {
-    text-decoration: underline;
+  .card-link:hover,
+  .source-link:hover {
+    color: var(--color-primary);
+    text-decoration-color: currentColor;
+  }
+  .card-calendar,
+  .country-calendar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    margin: 0.5rem 0 0;
+  }
+  .card-calendar-label {
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
   }
 
   /* ── 店家/活動的 emoji 列 ──
@@ -1815,7 +1718,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
     padding: 0.1rem 0.5rem;
     border: 0.0625rem solid var(--color-line);
     border-radius: var(--radius-pill);
-    background: var(--color-white);
+    background: var(--color-wash);
     color: var(--color-ink-muted);
   }
   .card-reactions :global(.card-reaction-count) {
@@ -1853,111 +1756,366 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
     color: var(--color-accent-dark);
   }
 
-  /* ── 歷史精華:安靜到底,不跟討論搶版面 ── */
-  .quiet-head {
-    font-size: var(--text-lg);
-    color: var(--color-ink-muted);
-    margin: 0 0 0.5rem;
-    border-block-start: 0.0625rem solid var(--color-line);
-    padding-block-start: 0.75rem;
+
+  /* ── 全世界怎麼過(預設收合,有 JS 才收;2026-08-11 用戶指示,位置與行為不變) ── */
+  .zone-world {
+    scroll-margin-block-start: 0;
   }
-  .highlight {
-    border-inline-start: 0.1875rem solid var(--color-line-strong);
-    padding-inline-start: 1rem;
-    margin-block-end: 1.25rem;
-    max-width: 42rem;
-  }
-  .highlight-content {
-    margin: 0 0 0.5rem;
-    font-size: var(--text-sm);
-    line-height: 1.55;
-  }
-  .highlight-meta {
-    font-size: var(--text-xs);
-    color: var(--color-ink-muted);
-    margin: 0;
-  }
-  .highlight-original {
-    color: var(--color-ink-soft);
-    border-inline-start: 0.125rem solid var(--color-line);
-    padding-inline-start: 0.75rem;
-  }
-  details summary {
+  .world-summary {
+    display: block;
+    padding-block: 1.75rem;
+    background: var(--color-primary-deep);
+    color: var(--color-white);
     cursor: pointer;
-    color: var(--color-primary);
+    list-style: none;
+  }
+  .world-summary::-webkit-details-marker {
+    display: none;
+  }
+  .world-summary > .shell {
+    position: relative;
+  }
+  .world-summary h2 {
+    margin: 0 3rem 0.75rem 0;
+  }
+  /* 展開記號:加號 → 減號 */
+  .world-summary h2::after,
+  .world-summary h2::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 1.4rem;
+    inset-inline-end: clamp(1rem, 4vw, 2.5rem);
+    inline-size: 1.75rem;
+    block-size: 0.25rem;
+    background: var(--color-signal);
+  }
+  .world-summary h2::before {
+    rotate: 90deg;
+  }
+  .zone-world[open] .world-summary h2::before {
+    content: none;
+  }
+  .world-countries {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+  }
+  .flag-chip {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-white);
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.125rem;
+  }
+  .flag-chip:hover {
+    color: var(--color-signal);
+  }
+  .country-list {
+    list-style: none;
+    margin-block: 0;
+    padding-block: 0.5rem 1rem;
+  }
+  .country {
+    display: grid;
+    gap: 0.35rem 3rem;
+    padding-block: 1.75rem;
+    border-block-end: 0.0625rem solid var(--color-line);
+    scroll-margin-block-start: 1rem;
+  }
+  .country:last-child {
+    border: 0;
+  }
+  .country-when {
     font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+  .country-date {
+    display: block;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-text);
+  }
+  .country-name {
+    margin: 0 0 0.5rem;
+    font-size: var(--text-lg);
+  }
+  .country-name a {
+    color: inherit;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.1875rem;
+  }
+  .local-name {
+    display: inline-block;
+    margin-inline-start: 0.6rem;
+    font-weight: 800;
+    color: var(--color-ink-muted);
+  }
+  .country-customs {
+    margin: 0;
+    max-width: 44rem;
+    font-size: var(--text-sm);
+    line-height: 1.8;
+  }
+  .country-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0.5rem 0 0;
+    font-size: var(--text-xs);
+  }
+
+  /* ── 來源、相關主題 ── */
+  .topic-sources {
+    padding-block: 2rem 1.5rem;
+  }
+  .topic-sources h2 {
+    font-size: var(--text-xl);
+  }
+  .topic-sources .section-head {
+    margin-block-end: 0.5rem;
+  }
+  .source-note {
+    margin: 0 0 0.75rem;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+    color: var(--color-ink-muted);
+  }
+  .source-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-xs);
+    line-height: 1.6;
+  }
+  .source-list li {
+    max-width: 100%;
+  }
+  .source-list a {
+    color: var(--color-text);
+    text-decoration-color: var(--color-line-strong);
+    overflow-wrap: anywhere;
+  }
+  .topic-related {
+    padding-block: 2rem 2.5rem;
+    background: var(--color-wash);
+  }
+  .related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 62%;
+    gap: 1rem;
+    /* 手機左右滑,右邊刻意露出下一張的一截 */
+    margin-inline-end: calc(clamp(1rem, 4vw, 2.5rem) * -1);
+    padding-inline-end: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    --photo-ratio: 16 / 10;
+  }
+  .related-list--plain {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-columns: auto;
+    margin-inline-end: 0;
+    padding-inline-end: 0;
+  }
+  .related-list > li {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-snap-align: start;
+  }
+  /* 主題名稱緊接在照片下面,圖說排最後 */
+  .related-list :global(.photo) {
+    display: contents;
+  }
+  .related-list > li > a {
+    order: 1;
+    align-self: start;
     margin-block-start: 0.5rem;
+  }
+  .related-list :global(figcaption) {
+    order: 2;
+    margin-block-start: 0.35rem;
+  }
+  .related-list > li > a {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--color-text);
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.1875rem;
   }
 
   @media (min-width: 768px) {
-    .country {
-      grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+    .answer-table:not(.answer-table--strips) thead {
+      position: static;
+      display: table-header-group;
+      clip-path: none;
     }
-    .card-list {
+    .answer-table:not(.answer-table--strips) tr {
+      display: table-row;
+    }
+    .answer-table:not(.answer-table--strips) :is(th, td) {
+      display: table-cell;
+      padding: 0.7rem 2rem 0.7rem 0;
+      border-block-end: 0.0625rem solid var(--color-line);
+    }
+    .answer-table:not(.answer-table--strips) thead th {
+      font-size: var(--text-xs);
+      color: var(--color-ink-muted);
+      border-block-end: 0.1875rem solid var(--color-text);
+    }
+    .answer-table--strips tbody {
+      display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .country {
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    .related-list {
+      grid-auto-flow: row;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+      margin-inline-end: 0;
+      padding-inline-end: 0;
+      overflow: visible;
+    }
+    .topic-sources {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      column-gap: 3rem;
+      padding-block: 4rem;
+    }
+    .source-note {
+      grid-column: 2;
+    }
+    .source-fold {
+      grid-column: 2;
+    }
+    .source-fold summary {
+      display: none;
+    }
+    .answer-credits summary {
+      display: inline-flex;
+      min-block-size: 0;
+      margin-inline-end: 0.75em;
+      pointer-events: none;
+    }
+    .answer-credits[open] summary::after {
+      content: none;
+    }
+    .topic-sources .section-head {
+      grid-row: span 2;
+    }
+    .topic-related {
+      padding-block: 3rem 4rem;
     }
   }
-  @media (min-width: 1024px) {
-    /* ── 第一屏 = head-main + 三區塊,合計一個視窗高 ──
-       --first-screen = 視窗高扣掉 article 上面那一截。那一截 1280 實測 122.5px:
-       刊頭 74.5px(它自己的 padding + 一行導覽)+ main 的 padding-block-start 48px
-       (BaseLayout 的 clamp(1.5rem, 4vw, 3rem) 在寬螢幕吃到上限 3rem)。
-       扣 8rem = 128px,留幾 px 餘裕。導覽折行讓刊頭變高時第一屏就往下讓一點,不硬擠。
-       分配:head-main 40%、中間留 2%、三區塊 58%。head-main 不獨佔整屏,
-       三區塊一定在第一眼看得到;各區塊超出的內容在自己裡面捲,不把第一屏撐開。 */
-    /* 2026-08-11 用戶指示:頁首高度 = 標題那一行 + 說明文字的高度,不再固定成第一屏的 40%。
-       三區塊改成吃「第一屏扣掉頁首實際高度」的剩餘空間。 */
-    .topic-head {
-      margin-block-end: 1rem;
-      padding-block-end: 0.75rem;
-    }
-    /* 頁首:cover 圖與文字並排,兩邊都吃滿這一格的高度 */
-    .head-main {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      align-items: stretch;
-    }
-    .head-main > * {
-      min-block-size: 0;
-    }
-    /* 這一格高度是固定的,所以 cover 改成填滿高度(aspect-ratio 讓位),
-       object-fit: cover 保證構圖不變形;og:image 的 1200×675 是檔案本身的事,不受影響。 */
-    /* cover 高度 = 右欄文字的高度(align-items: stretch),不自己撐高 */
-    .topic-cover {
-      block-size: 100%;
-      min-block-size: 0;
-    }
-    .topic-cover img {
-      block-size: 100%;
-      inline-size: 100%;
-      aspect-ratio: auto;
-      object-fit: cover;
-    }
 
-    /* ── 桌面版三區塊:左右各半,高度不設限 ──
-       2026-08-11 用戶修正:「只要維持現在左右排版就好,上下不用有 scroll 和高度限制,
-       要全部都出現。」所以這裡刻意**不給 block-size、不給 overflow-y**——
-       左欄(你附近/相關活動)與右欄(大家正在聊)各自照內容長,整頁跟著長。
-       欄寬 1fr/1fr + column-gap 1.25rem:左右各約 50%,中間不再是兩個 2rem padding 疊出的空白。 */
+  @media (min-width: 1024px) {
+    .topic-head {
+      margin-block-end: 3.5rem;
+    }
+    .head-main {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(2rem, 3.5vw, 3.5rem);
+    }
+    .topic-cover {
+      --photo-ratio: 3 / 2;
+      margin-inline: calc((100vw - min(100vw, 85rem)) / -2 - 2.5rem) 0;
+    }
+    .topic-cover :global(figcaption) {
+      padding-inline: max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem)) 0;
+    }
+    figure.topic-cover img {
+      aspect-ratio: 3 / 2;
+    }
+    .head-primary {
+      align-self: center;
+      padding-block: 2rem;
+    }
+    .answer-table--strips tbody {
+      display: flex;
+      gap: 0.1875rem;
+    }
+    .answer-table--strips tr {
+      flex: 1 1 0;
+      display: block;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+    }
+    .answer-table--strips .answer-country,
+    .answer-table--strips .answer-country a {
+      display: block;
+    }
+    .answer-table--strips .answer-photo {
+      display: block;
+      block-size: 29rem;
+      min-height: 0;
+    }
+    .answer-table--strips .answer-label {
+      display: block;
+      padding: 0.75rem 0.75rem 0 0.875rem;
+    }
+    .answer-table--strips .answer-when {
+      display: block;
+      padding: 0.25rem 0.75rem 0 0.875rem;
+    }
+    .answer-question {
+      margin-block-start: 4rem;
+      padding-block: 3.5rem 2.5rem;
+    }
+    .answer-question :global(.q-card) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      align-content: start;
+      column-gap: clamp(2rem, 5vw, 5rem);
+    }
+    .answer-question :global(.q-card > *) {
+      grid-column: 1;
+    }
+    .answer-question :global(.q-card > .q-live),
+    .answer-question :global(.q-card > .q-fallback) {
+      grid-column: 2;
+      grid-row: 1 / span 6;
+    }
+    .answer-question :global(.q-text) {
+      font-size: var(--text-2xl);
+    }
+    /* 左右各半、不限高、不內捲(2026-08-11 用戶指示,不變) */
     .topic-zones {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 1.25rem;
+      column-gap: clamp(2.5rem, 6vw, 6rem);
       align-items: start;
+      margin-block: 5rem;
     }
-    .zone-col {
-      gap: clamp(1.25rem, 3vw, 2rem);
-    }
-    /* 兩區皆空:單欄,討論室吃滿寬(2026-08-28 用戶拍板)。
-       左欄不移除、也不隱藏 —— 讀者仍看得到這個 Topic 有「你附近／相關活動」這種東西,
-       只是收成兩行,不再佔掉半版。有任一區有資料時這條規則完全不生效。 */
     .topic-zones.zones-solo {
       grid-template-columns: minmax(0, 1fr);
     }
     .zones-solo .zone-col {
-      gap: clamp(0.75rem, 2vw, 1.25rem);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    /* 左欄變窄了,店家/活動卡片回到單欄——兩欄的話一張卡放不下七顆 emoji 加地址 */
-    .zone-col .card-list {
-      grid-template-columns: minmax(0, 1fr);
+    .world-summary {
+      padding-block: 2.75rem;
+    }
+  }
+  @media (min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .answer-table--strips tr {
+      transition: flex-grow 0.35s ease-out;
+    }
+    .answer-table--strips tr:is(:hover, :focus-within) {
+      flex-grow: 1.4;
     }
   }
 </style>

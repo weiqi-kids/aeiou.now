@@ -7,25 +7,15 @@
  * 守門：scripts/check-design.mjs（pnpm build 自動先跑，違規直接 fail）。
  *
  * ─────────────────────────────────────────────────────────────
- * aeiou.now 選色理由（2026-08-11 整站視覺重做時定案，非佔位色）
+ * aeiou.now 選色理由(2026-12 改版)
  * ─────────────────────────────────────────────────────────────
- * 這個站的內容是「同一個議題，七個市場怎麼看它」——講事實、講來源、講文化差異。
- * 調性要編輯感與國際新聞感，所以配色只用三個角色，不用漸層、不用發光。
- *
- * 1) 底色是「紙」不是「白」：--color-bg-light 是帶暖度的米白（oklch 色相 85），
- *    卡片才用純白墊高。純白通版會讓大字級階梯顯得刺眼，暖白讀起來像印刷品。
- * 2) 主色 = 深墨綠松（petrol / 地圖綠，oklch 色相 196，明度 0.36）。
- *    選它的理由：這是舊地圖、護照、地理圖鑑的顏色，帶「跨國、檔案、可查證」的語意，
- *    而不是通用科技藍（原佔位色 #1a4f8a 就是那條藍）。明度壓到 0.36 讓它可以同時當
- *    連結色（對紙底對比 9.8:1）與深色底塊（白字對比 10.6:1），一色兩用，版面才乾淨。
- * 3) 強調色 = 朱紅（vermilion，色相 34）。取自印泥／報頭紅的語意，在七個市場都讀得懂
- *    「這裡要注意」，且在 zh/ja/hi/id 市場另有喜慶語意，配情人節這類節日題材不突兀。
- *    用量刻意稀少：只給熱度最高階、名次前三、區塊編號。
- * 4) 熱度級距（--color-heat-*）是一條從中性灰 → 沙 → 琥珀 → 橘 → 朱紅的暖色斜坡，
- *    末端刻意收斂到強調色本身，讓「爆」和站的強調色是同一個紅，而不是另開一個警示色。
- *    ⚠ 級距絕不只靠顏色分辨：HeatMeter 同時給文字標籤與「填滿格數」的長度差異
- *    （色盲／灰階列印仍可讀），顏色只是加強。
- * 5) 文字色一律偏暖（色相 60）而非中性灰，跟暖紙底同一個色溫，避免「白底黑字」的螢幕感。
+ * 主角是七個地方的照片,顏色退到後面,只留四個角色:
+ *   白底   照片色彩雜,底色不帶色溫,七張放一起才不會互相染色。
+ *   墨綠   --color-primary:連結、深色底塊(沿用原站的地圖綠)。
+ *   黃     --color-signal:只給「日期」和「輪到讀者作答」的整塊底,上面一律用墨色字
+ *          (對比約 13:1)。黃字放白底不合格,不要拿它當文字色。
+ *   朱紅   --color-accent*:只剩滑過、選中、錯誤,與熱度最高階。
+ * 熱度級距(--color-heat-*)沿用:級距同時有文字與長度差異,不只靠顏色。
  */
 
 :root {
@@ -37,13 +27,16 @@
   --color-accent: #c34b30;        /* 朱紅：強調（用量刻意稀少） */
   --color-accent-dark: #9d3721;   /* 朱紅深階：紙底上的強調文字／hover */
   --color-accent-soft: #fbe7df;   /* 朱紅淡底：徽章 */
-  --color-bg-light: #f9f6f2;      /* 暖米白「紙」：頁面底色 */
-  --color-text: #241e1a;          /* 主文字（暖墨） */
+  --color-bg-light: #ffffff;      /* 頁面底色 */
+  --color-wash: #f0f3f3;          /* 淡灰綠:輸入框、收合列、次要底塊 */
+  --color-signal: #ffd22e;        /* 黃:日期與作答的整塊底(上面只放墨色字) */
+  --color-signal-deep: #e3b200;   /* 黃的深階:黃底上的細線 */
+  --color-text: #0f1f20;          /* 主文字(偏綠的墨) */
   --color-white: #ffffff;         /* 卡片／浮起面 */
-  --color-ink-soft: #47413d;      /* 次要文字 */
-  --color-ink-muted: #686460;     /* 註記/弱化文字（對紙底 5.4:1） */
-  --color-line: #dfdedb;          /* 邊線/分隔 */
-  --color-line-strong: #bfbdb9;   /* 主分隔線（區塊上緣的粗規線） */
+  --color-ink-soft: #36484a;      /* 次要文字 */
+  --color-ink-muted: #586869;     /* 註記/弱化文字(對白底 5.7:1) */
+  --color-line: #d7dede;          /* 邊線/分隔 */
+  --color-line-strong: #a9b6b6;   /* 主分隔線（區塊上緣的粗規線） */
 
   /* ── 熱度級距（PTT「爆」式量級；定義在 src/lib/heat.mjs） ── */
   --color-heat-quiet: #a7a49e;
@@ -76,6 +69,7 @@
   --text-xl: 2rem;       /* 32px 段落標題 */
   --text-2xl: clamp(2rem, 1.5rem + 2vw, 2.75rem);   /* 32→44px 頁面主標 */
   --text-3xl: clamp(2.75rem, 2rem + 3.5vw, 4.5rem); /* 44→72px Hero/裝飾大字 */
+  --text-num: clamp(5.5rem, 3rem + 9vw, 11rem);     /* 88→176px 日期數字 */
 
   /* ── 字型（系統堆疊，不載外部字型） ──
    * 排序原則：拉丁字面先行（en/id/pt-BR 用系統 UI 字），CJK 與天城文靠逐字 fallback 接手，
@@ -98,19 +92,22 @@
     'Noto Sans CJK TC', 'Noto Sans CJK JP',
     'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji',
     'FreeSans', sans-serif;
+  /* 標題字:拉丁與數字 = Archivo 窄體特黑;漢字、假名 = Noto Sans CJK Black;
+   * 天城文 = Noto Sans Devanagari。三者皆 SIL OFL,子集自架於 public/fonts/
+   * (字表由 site/scripts/subset-display-font.py 依各語系的標題字串產生,
+   * 沒收到的字會逐字退回系統黑體)。各語系的漢字檔在 global.css 依 :lang() 切換。 */
+  --font-cjk-display: 'Aeiou Display TC';
   --font-display:
-    Georgia, 'Times New Roman', 'Noto Serif',
-    'Noto Serif TC', 'Songti TC', 'PMingLiU',
-    'Hiragino Mincho ProN', 'Noto Serif JP', 'Yu Mincho',
-    'Noto Serif Devanagari',
-    'Noto Serif CJK TC', 'Noto Serif CJK JP',
-    'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji',
-    'FreeSerif', serif;
+    'Aeiou Latin', var(--font-cjk-display),
+    'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei',
+    'Hiragino Sans', 'Noto Sans JP', 'Noto Sans Devanagari', 'Nirmala UI',
+    'Noto Sans CJK TC', 'Noto Sans CJK JP', system-ui, sans-serif;
   --font-serif: var(--font-display);
 
-  /* ── 圓角（編輯感 = 直角為主，卡片只給一點點） ── */
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
+  /* ── 圓角:照片與底塊一律直角;只有反應按鈕(reaction)用膠囊形,
+     跟直角的連結區分開,一眼看得出可以按 ── */
+  --radius-sm: 0;
+  --radius-md: 0;
   --radius-pill: 62.5rem;
 }
 
@@ -123,13 +120,16 @@
     --color-accent: oklch(0.57 0.16 34);
     --color-accent-dark: oklch(0.48 0.14 34);
     --color-accent-soft: oklch(0.94 0.03 40);
-    --color-bg-light: oklch(0.975 0.006 85);
-    --color-text: oklch(0.24 0.012 60);
+    --color-bg-light: oklch(1 0 0);
+    --color-wash: oklch(0.96 0.005 196);
+    --color-signal: oklch(0.88 0.17 92);
+    --color-signal-deep: oklch(0.78 0.16 90);
+    --color-text: oklch(0.23 0.025 198);
     --color-white: oklch(1 0 0);
-    --color-ink-soft: oklch(0.38 0.01 60);
-    --color-ink-muted: oklch(0.505 0.008 60);
-    --color-line: oklch(0.9 0.004 85);
-    --color-line-strong: oklch(0.8 0.006 85);
+    --color-ink-soft: oklch(0.39 0.022 198);
+    --color-ink-muted: oklch(0.5 0.018 198);
+    --color-line: oklch(0.89 0.007 196);
+    --color-line-strong: oklch(0.76 0.014 196);
 
     --color-heat-quiet: oklch(0.72 0.01 85);
     --color-heat-warm: oklch(0.78 0.085 85);

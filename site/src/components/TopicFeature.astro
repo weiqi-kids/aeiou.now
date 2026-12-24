@@ -1,0 +1,85 @@
+---
+// 首頁「近期主題」的大圖主題。照片一定是實拍、有授權紀錄(lib/photos.mjs);
+// 沒有照片的主題不進這一區,留在底下的索引。
+// 討論串:有人發言才出現(TopicPosts 自己收),沒有就整塊不佔位置。
+import { t, tOr } from '../lib/i18n.mjs';
+import { withBase } from '../lib/paths.mjs';
+import { countryName } from '../lib/data.mjs';
+import { emphasisParts } from '../lib/emphasis.mjs';
+import { summaryLead } from '../lib/summary.mjs';
+import Photo from './Photo.astro';
+import TopicPosts from './TopicPosts.astro';
+
+interface Props {
+  topic: Record<string, any>;
+  photo: Record<string, any>;
+  note?: string | null;
+  sizes: string;
+}
+const { topic, photo, note = null, sizes } = Astro.props;
+const href = withBase(`topic/${topic.slug}/`);
+const teaser = topic.summary ? summaryLead(topic.summary) : null;
+const codes = topic.country_codes || [];
+---
+
+<article class="feature" data-topic-id={topic.topic_id || undefined}>
+  <div class="feature-photo"><Photo photo={photo} sizes={sizes} /></div>
+  <div class="feature-text">
+    <h3><a href={href} data-topic-slug={topic.slug}>{topic.title}</a></h3>
+    <p class="feature-meta">
+      {topic.category && <span>{tOr(`category.${topic.category}`, topic.category)}</span>}
+      {note ? <span class="feature-note">{note}</span> : (codes.length > 0 && (
+        <span>{codes.slice(0, 3).map((code) => countryName(code)).join(' · ')}{codes.length > 3 ? ` +${codes.length - 3}` : ''}</span>
+      ))}
+    </p>
+    {teaser && (
+      <p class="feature-teaser">
+        {emphasisParts(teaser).map((part) => (part.strong ? <strong>{part.text}</strong> : <Fragment>{part.text}</Fragment>))}
+      </p>
+    )}
+    {topic.topic_id && <TopicPosts topicId={topic.topic_id} topicHref={href} />}
+  </div>
+</article>
+
+<style>
+  .feature {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .feature h3 {
+    margin: 0;
+    font-size: var(--feature-title, var(--text-lg));
+    line-height: 1.25;
+  }
+  .feature h3 a {
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .feature h3 a:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.2em;
+    text-underline-offset: 0.12em;
+  }
+  .feature-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.875rem;
+    margin: 0.25rem 0 0.4rem;
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    color: var(--color-ink-muted);
+  }
+  .feature-teaser {
+    margin: 0;
+    font-size: var(--text-sm);
+    line-height: 1.6;
+    color: var(--color-ink-soft);
+    display: -webkit-box;
+    -webkit-line-clamp: var(--feature-lines, 3);
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

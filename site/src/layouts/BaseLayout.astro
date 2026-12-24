@@ -57,6 +57,9 @@ interface Props {
   /** 可以寫進 hreflang 的語系(必須存在且可收錄)。省略=同 pageLocales。 */
   hreflangLocales?: string[] | null;
   redirectTo?: string | null;
+  /** 滿版頁(首頁、Topic 頁):main 不設寬度與內距,由頁內的 .shell 自己收。
+   *  沒給就完全是舊的輸出,其他頁的 HTML 一個字都不變(sitemap lastmod 不會被推新)。 */
+  wide?: boolean;
   breadcrumbs?: Array<{ name: string; url?: string }>;
   structuredData?: Record<string, any> | Array<Record<string, any>>;
 }
@@ -75,6 +78,7 @@ const {
   pageLocales = null,
   hreflangLocales = null,
   redirectTo = null,
+  wide = false,
   breadcrumbs = [],
   structuredData = [],
 } = Astro.props;
@@ -304,7 +308,7 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
       </div>
     </header>
 
-    <main class="container">
+    <main class={wide ? 'container main-wide' : 'container'}>
       <slot />
     </main>
 
@@ -359,29 +363,27 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
 <style>
   .masthead {
     background: var(--color-white);
-    border-block-end: 0.0625rem solid var(--color-line-strong);
+    border-block-end: 0.0625rem solid var(--color-line);
   }
   .masthead-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.25rem 1.5rem;
-    padding-block: 0.875rem;
+    gap: 0.375rem 2rem;
+    padding-block: 0.75rem 0.625rem;
   }
   .wordmark {
     text-decoration: none;
-    color: var(--color-text);
-    display: flex;
-    align-items: baseline;
-    flex-wrap: wrap;
-    gap: 0.25rem 0.75rem;
   }
   .wordmark-name {
     font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
-    letter-spacing: 0.01em;
+    font-size: var(--text-xl);
+    font-weight: 800;
+    line-height: 1;
+    color: var(--color-text);
+  }
+  .wordmark:hover .wordmark-name {
     color: var(--color-primary);
   }
   /* 導覽:一律折行。七語系標籤長度差很多(hi 天城文最長),橫捲會把後面的項目切在視窗外、
@@ -394,38 +396,31 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.25rem 1.125rem;
+    gap: 0.125rem 1rem;
   }
   .nav-link {
     flex: 0 1 auto;
     min-width: 0;
-    /* 保險:萬一單一標籤比整行還寬(超窄螢幕 + 超長語系),讓它自己斷行而不是撐爆版面 */
     overflow-wrap: break-word;
-    color: var(--color-ink-soft);
-    font-size: var(--text-sm);
+    color: var(--color-text);
+    font-size: var(--text-xs);
+    line-height: 1.5;
     text-decoration: none;
-    padding-block: 0.125rem;
-    border-block-end: 0.125rem solid transparent;
+    padding: 0.125rem 0;
   }
   .nav-link:hover {
-    color: var(--color-accent-dark);
-  }
-  .nav-link[aria-current='page'] {
-    color: var(--color-text);
-    font-weight: 700;
-    border-block-end-color: var(--color-accent);
-  }
-  /* 直接跳進看板的那幾個 Topic:同一條導覽,但用主色與前綴符號跟排序項區分開 */
-  .nav-link--topic {
     color: var(--color-primary);
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
   }
-  .nav-link--topic::before {
-    content: '#';
-    margin-inline-end: 0.15em;
+  /* 目前這一頁:文字下半截塗黃,像在紙上畫重點 */
+  .nav-link[aria-current='page'] {
+    font-weight: 700;
+    background: linear-gradient(transparent 58%, var(--color-signal) 58%);
+  }
+  .nav-link--topic {
     color: var(--color-ink-muted);
   }
-  /* 分隔線只在放得下一整列的寬度出現;窄螢幕折行時它會落在行首,是雜訊,而且 Topic 捷徑
-     本來就有 # 前綴可辨識,所以直接不畫。 */
   .nav-divider {
     display: none;
     flex: 0 0 auto;
@@ -434,12 +429,16 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
     background: var(--color-line-strong);
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: 1024px) {
+    .masthead-inner {
+      padding-block: 1.125rem;
+    }
     .site-nav {
       flex: 0 1 auto;
     }
     .nav-scroll {
       justify-content: flex-end;
+      gap: 0.25rem 1.5rem;
     }
     .nav-link {
       white-space: nowrap;
@@ -452,66 +451,52 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
   main {
     flex: 1 0 auto;
     padding-block: clamp(1.5rem, 4vw, 3rem) clamp(3rem, 7vw, 5rem);
-    /* 2026-08-11 用戶指示:main 的左右內距歸零(截圖裡那條綠色的寬度)。
-       .container 的 padding-inline 在此被覆蓋,內容直接貼齊 main 的邊。 */
-    padding-inline: 0;
   }
-
-  /* 窄螢幕留一條最小水溝(2026-08-27)。
-     上面那條歸零是對著**桌機截圖**下的:桌機有 .container 的 max-width 72rem 置中,
-     1280px 視窗兩邊各留 64px,看不出少了內距。窄螢幕沒有那份留白 ——
-     390px 實測 h1 的 left = 0,假日總表/排行榜/世界問題集/關於四個頁型的正文
-     整段貼著螢幕邊緣,兩側都沒有喘息。
-     所以只在 .container 撐滿視窗(< 72rem + 兩倍水溝)時補回來,
-     ≥640px 的行為與 2026-08-11 那條指示完全一樣。 */
-  @media (max-width: 39.99em) {
-    main {
-      padding-inline: 1rem;
-    }
+  .main-wide {
+    max-width: none;
+    padding: 0;
+    overflow-x: clip;
   }
 
   .site-footer {
     background: var(--color-primary-deep);
     color: var(--color-primary-line);
-    padding-block: 2rem;
+    padding-block: 2.5rem 2rem;
   }
   .footer-inner {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
+    gap: 0.5rem 2rem;
   }
   .footer-name {
     font-family: var(--font-display);
-    font-size: var(--text-lg);
-    font-weight: 700;
+    font-size: var(--text-3xl);
+    font-weight: 800;
+    line-height: 1;
     color: var(--color-white);
     margin: 0;
+    flex: 1 1 auto;
   }
-  /* 關於頁只在頁尾:用戶列的主導覽項目裡沒有它 */
   .footer-link {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     color: var(--color-primary-line);
     text-decoration: none;
-    border-block-end: 0.0625rem solid var(--color-primary-line);
   }
   .footer-link:hover {
     color: var(--color-white);
-    border-block-end-color: var(--color-white);
+    text-decoration: underline;
   }
-  /* 語系切換器:頁尾第二行,刻意比主要頁尾項目更弱。它是逃生口不是導覽。 */
   .footer-langs {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 0.5rem 1rem;
-    margin-block-start: 1rem;
-    padding-block-start: 1rem;
-    border-block-start: 0.0625rem solid var(--color-primary-a60);
+    gap: 0.375rem 1.25rem;
+    margin-block-start: 1.75rem;
   }
   .footer-langs-label {
-    font-size: var(--text-sm);
+    font-size: var(--text-xs);
     color: var(--color-primary-line);
+    opacity: 0.8;
   }
 </style>

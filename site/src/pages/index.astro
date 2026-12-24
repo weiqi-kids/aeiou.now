@@ -21,19 +21,28 @@
 // 留下的:草案 §54 第一段 Global Trending + §55「首頁必須有現在」——「現在」不是靠標語喊的,
 // 是靠每一列右邊那幾則正在被討論的貼文(8H 即時 feed,sort=hot,見 TopicPosts.astro)。
 //
-// 首頁沒有專屬版面:它就是「全球熱門」這個排序下的看板清單,跟 /topics/{today,nearby,events}/
-// 用同一支 TopicBoard、同一種列(2026-08-11 用戶指正)。
+// 2026-12 改版(用戶同意:太長的清單改成大圖主題,電腦版右半邊不再空著):
+// 首頁不再與 /topics/{today,nearby,events}/ 共用 TopicBoard 的列。有實拍照片的近期主題用
+// TopicFeature(大圖),其餘全部主題用 TopicIndex(依分類的目錄)。資料、排序、去重規則不變。
+// 每列右邊那一欄討論串改成「有人發言才出現」:實測首頁 40 列裡 38 列是空的。
 import BaseLayout from '../layouts/BaseLayout.astro';
-import TopicBoard from '../components/TopicBoard.astro';
+import TopicFeature from '../components/TopicFeature.astro';
+import TopicIndex from '../components/TopicIndex.astro';
+import Photo from '../components/Photo.astro';
 import QuestionCard from '../components/QuestionCard.astro';
 import TodayWorld from '../components/TodayWorld.astro';
 import Participation from '../components/Participation.astro';
 import { t } from '../lib/i18n.mjs';
 import { withBase } from '../lib/paths.mjs';
+import { LOCALE, MARKET_COUNTRY } from '../lib/config.mjs';
+import { plainLabel, withoutArrow } from '../lib/plain-label.mjs';
+import { photoFor } from '../lib/photos.mjs';
+import { holidayCellsFor } from '../lib/holidays.mjs';
+import { holidayLinksEnabled } from '../lib/seo-holdout.mjs';
 import { monthDay } from '../lib/format.mjs';
 import { recentTopics, topicsByHeat, countryName, questionsForDate, todayWorld, coverPath } from '../lib/data.mjs';
 import { isPubliclyVisible } from '../lib/topic-status.mjs';
-import { seoCopy, SITE_OVERVIEW_IMAGE_PATH } from '../lib/seo.mjs';
+import { fillTemplate, seoCopy, SITE_OVERVIEW_IMAGE_PATH } from '../lib/seo.mjs';
 
 // 每日世界一問(docs/briefs/daily-question.md §6.3):四個新區塊插在 #trending 之前。
 // poll/guess 各自可能為 null(題庫空、或該 kind 沒有 date<=今日的題目)——為 null 時
@@ -71,6 +80,27 @@ const representativeTopic = rows
   .find((topic) => coverPath(topic?.slug));
 const representativeCover = representativeTopic ? coverPath(representativeTopic.slug) : null;
 
+// 大圖主題 = 近期排序裡「有實拍照片」的前幾個;其餘留在索引,一個都不少。
+const FEATURE_COUNT = 5;
+const features = rows
+  .map((row) => ({ ...row, photo: photoFor(row.topic.slug, 'home') }))
+  .filter((row) => row.photo)
+  .slice(0, FEATURE_COUNT);
+const featureIds = new Set(features.map((row) => row.topic.topic_id));
+const indexRows = rows.filter((row) => !featureIds.has(row.topic.topic_id));
+
+// 作答區的照片跟著題目所屬的 Topic 走;沒有第二張可用時整張不畫,不硬配。
+const pollPhoto = poll ? photoFor(poll.topic_slug, 'question') : null;
+
+// 各國假日總表入口(2026-12-07 起,原本掛在「今天的世界」每一國底下)。判準不變:
+// 只上 holidayLinksEnabled() 的站、只連 holidayCellsFor() 產得出來的頁。
+const thisYear = new Date().getUTCFullYear();
+const holidayRows = holidayLinksEnabled()
+  ? [...new Set([MARKET_COUNTRY[LOCALE], ...Object.values(MARKET_COUNTRY)])]
+    .map((code) => ({ code, years: holidayCellsFor(code).filter((y) => Number(y) >= thisYear).slice(0, 2) }))
+    .filter((row) => row.years.length > 0)
+  : [];
+
 // 為什麼它是「近期」:哪一國、哪一天。這是列上的事實,不是頁首的說明文字。
 function seasonNote(topic) {
   const hits = (topic.season_countries || []).slice(0, 3);
@@ -93,85 +123,304 @@ function seasonNote(topic) {
   activeSort="global"
   image={withBase(representativeCover || SITE_OVERVIEW_IMAGE_PATH)}
   imageAlt={representativeTopic?.title || t('home.h1')}
+  wide
 >
-  <header class="home-intro">
-    <h1>{t('home.h1')}</h1>
+  <header class="home-intro shell">
+    {/* 逐分句包起來:換行只落在標點後面,不會把「地方」拆成兩行。文字一字未改 */}
+    <h1>{t('home.h1').split(/(?<=[，、])/u).map((clause) => <span>{clause}</span>)}</h1>
     <p>{t('home.intro')}</p>
   </header>
 
-  {poll && (
-    <section class="q-section">
-      <QuestionCard
-        question={poll}
-        heading={t('q.daily_title')}
-        nextHref={guess ? '#guess' : undefined}
-        nextLabel={guess ? t('q.next') : undefined}
-      />
+  <TodayWorld countries={todayWorldCountries} heading={t('q.today_world_title')} />
+
+  {(poll || guess) && (
+    <section class="ask">
+      <div class:list={['ask-grid', 'shell', !pollPhoto && 'ask-grid--plain']}>
+        {pollPhoto && <div class="ask-photo"><Photo photo={pollPhoto} sizes="(max-width: 1023px) 100vw, 30vw" /></div>}
+        {poll && (
+          <QuestionCard
+            question={poll}
+            heading={plainLabel(t('q.daily_title'))}
+            nextHref={guess ? '#guess' : undefined}
+            nextLabel={guess ? withoutArrow(t('q.next')) : undefined}
+          />
+        )}
+        {guess && (
+          <QuestionCard
+            question={guess}
+            anchorId="guess"
+            heading={plainLabel(t('q.guess_title'))}
+            nextHref={withBase('questions/')}
+            nextLabel={withoutArrow(t('q.all_questions'))}
+          />
+        )}
+      </div>
+      <div class="shell"><Participation heading={plainLabel(t('q.participation_title'))} /></div>
     </section>
   )}
 
-  {guess && (
-    <section class="q-section">
-      <QuestionCard
-        question={guess}
-        anchorId="guess"
-        heading={t('q.guess_title')}
-        nextHref={withBase('questions/')}
-        nextLabel={t('q.all_questions')}
-      />
-    </section>
-  )}
-
-  <section class="q-section">
-    <TodayWorld countries={todayWorldCountries} heading={t('q.today_world_title')} />
-  </section>
-
-  <section class="q-section">
-    <Participation heading={t('q.participation_title')} />
-  </section>
-
-  <section class="board" id="trending">
+  <section class="board shell" id="trending">
     <div class="section-head">
       <h2>{t('home.recent_topics')}</h2>
-      <a class="section-link" href={withBase(`rankings/${HOME_WINDOW}/`)}>
-        {t('home.rankings_cta')} <span aria-hidden="true">→</span>
-      </a>
+      <a class="section-link" href={withBase(`rankings/${HOME_WINDOW}/`)}>{t('home.rankings_cta')}</a>
     </div>
-
-    <TopicBoard rows={rows} win={HOME_WINDOW} empty={t('common.empty')} />
+    {rows.length === 0 && <p>{t('common.empty')}</p>}
+    <div class="features">
+      {features.map((row, i) => (
+        <TopicFeature
+          topic={row.topic}
+          note={row.note}
+          photo={row.photo}
+          sizes={i % 5 === 0 ? '(max-width: 767px) 100vw, 58vw' : '(max-width: 767px) 70vw, 66vw'}
+        />
+      ))}
+    </div>
+    <TopicIndex rows={indexRows} />
   </section>
+
+  {holidayRows.length > 0 && (
+    <section class="holidays">
+      <div class="shell">
+        <h2>{t('holidays.title')}</h2>
+        <ul>
+          {holidayRows.map(({ code, years }) => (
+            <li>
+              <span class="holidays-country">{countryName(code)}</span>
+              {years.map((y) => (
+                <a data-cta="home-holiday-calendar" href={withBase(`holidays/${code.toLowerCase()}/${y}/`)}>{fillTemplate(t('holidays.heading'), { year: y, country: countryName(code) })}</a>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
 </BaseLayout>
 
 <style>
-  .q-section {
-    margin-block-end: clamp(2rem, 5vw, 3rem);
-  }
   .home-intro {
-    max-width: 48rem;
-    margin-block: clamp(1.5rem, 4vw, 3rem) clamp(2rem, 5vw, 3rem);
-    padding-inline-start: clamp(0.75rem, 2vw, 1.25rem);
-    border-inline-start: 0.25rem solid var(--color-accent);
+    display: grid;
+    gap: 0.75rem;
+    padding-block: 1.25rem 1.25rem;
   }
   .home-intro h1 {
-    margin: 0 0 0.65rem;
+    margin: 0;
+    font-size: var(--text-2xl);
+    line-height: 1.15;
+  }
+  .home-intro h1 span {
+    display: inline-block;
   }
   .home-intro p {
     margin: 0;
+    font-size: var(--text-xs);
+    line-height: 1.65;
     color: var(--color-ink-soft);
-    line-height: 1.6;
   }
+
+  /* ── 作答區:深色整塊,照片壓在左邊滿高,兩題並排 ── */
+  .ask {
+    margin-block-start: 2.5rem;
+    background: var(--color-primary-deep);
+    color: var(--color-white);
+  }
+  .ask-grid {
+    display: grid;
+    gap: 2rem;
+    padding-block-end: 1.75rem;
+  }
+  .ask-photo {
+    --photo-ratio: 16 / 10;
+    margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1);
+  }
+  .ask-photo :global(figcaption) {
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+    color: var(--color-primary-line);
+  }
+  .ask-photo :global(figcaption a:hover) {
+    color: var(--color-white);
+  }
+  .ask-grid--plain {
+    padding-block-start: 2rem;
+  }
+
+  /* ── 大圖主題 ── */
   .board {
-    margin-block-end: clamp(2.5rem, 6vw, 4rem);
+    padding-block: 3rem 0;
     scroll-margin-block-start: 1rem;
   }
+  .board .section-head {
+    margin-block-end: 1rem;
+  }
+  .board h2,
+  .holidays h2 {
+    font-size: var(--text-2xl);
+    margin: 0;
+  }
   .section-link {
-    font-size: var(--text-sm);
-    text-decoration: none;
-    color: var(--color-accent-dark);
-    font-weight: 600;
+    font-size: var(--text-xs);
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.1875rem;
     white-space: nowrap;
   }
-  .section-link:hover {
-    text-decoration: underline;
+  .features {
+    display: grid;
+    gap: 1.75rem;
+    margin-block-end: 2.5rem;
+  }
+  /* 手機:第一則滿版大圖,其餘圖文左右交錯 */
+  .features > :global(.feature:first-child) {
+    --photo-ratio: 4 / 3;
+    --feature-title: var(--text-xl);
+  }
+  .features > :global(.feature:first-child .feature-photo) {
+    margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1);
+  }
+  .features > :global(.feature:first-child figcaption) {
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+  }
+  @media (max-width: 767.98px) {
+    .features > :global(.feature:not(:first-child)) {
+      --photo-ratio: 4 / 5;
+      --feature-lines: 2;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+      gap: 1rem;
+    }
+    .features > :global(.feature:nth-child(odd):not(:first-child)) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    }
+    /* 圖說不擠在小圖下面:橫跨整列印在最後 */
+    .features > :global(.feature:not(:first-child) :is(.feature-photo, .photo)) {
+      display: contents;
+    }
+    .features > :global(.feature:not(:first-child) img) {
+      grid-row: 1;
+      grid-column: 1;
+    }
+    .features > :global(.feature:not(:first-child) .feature-text) {
+      grid-row: 1;
+      grid-column: 2;
+    }
+    .features > :global(.feature:nth-child(odd):not(:first-child) img) {
+      grid-column: 2;
+    }
+    .features > :global(.feature:nth-child(odd):not(:first-child) .feature-text) {
+      grid-column: 1;
+    }
+    .features > :global(.feature:not(:first-child) figcaption) {
+      grid-column: 1 / -1;
+      margin-block-start: -0.5rem;
+    }
+  }
+
+  /* ── 各國假日總表 ── */
+  .holidays {
+    margin-block-start: 3rem;
+    padding-block: 2rem 2.5rem;
+    background: var(--color-wash);
+  }
+  .holidays ul {
+    list-style: none;
+    margin: 1rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0 2rem;
+  }
+  .holidays li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1.25rem;
+    padding-block: 0.5rem;
+    border-block-start: 0.0625rem solid var(--color-line-strong);
+  }
+  .holidays-country {
+    flex: 0 0 100%;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .holidays a {
+    font-size: var(--text-xs);
+    color: var(--color-text);
+    text-decoration-color: var(--color-line-strong);
+  }
+  .holidays a:hover {
+    text-decoration-color: var(--color-text);
+  }
+
+  @media (min-width: 768px) {
+    .home-intro {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      column-gap: clamp(2rem, 5vw, 5rem);
+      align-items: end;
+      padding-block: 2rem 1.75rem;
+    }
+    /* 12 欄:大圖 7 + 直圖 5 → 三則寬窄不同、高低錯開 */
+    .features {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 3.5rem clamp(1.25rem, 2.5vw, 2.5rem);
+      margin-block-end: 4.5rem;
+    }
+    .features > :global(.feature:nth-child(5n + 1)) { grid-column: 1 / span 7; --photo-ratio: 3 / 2; }
+    .features > :global(.feature:first-child .feature-photo) { margin-inline: 0; }
+    .features > :global(.feature:first-child figcaption) { padding-inline: 0; }
+    .features > :global(.feature:nth-child(5n + 2)) { grid-column: 8 / span 5; --photo-ratio: 4 / 5; }
+    .features > :global(.feature:nth-child(5n + 3)) { grid-column: 1 / span 3; --photo-ratio: 3 / 4; }
+    .features > :global(.feature:nth-child(5n + 4)) { grid-column: 4 / span 5; --photo-ratio: 4 / 3; margin-block-start: 4rem; }
+    .features > :global(.feature:nth-child(5n + 5)) { grid-column: 9 / span 4; --photo-ratio: 1; }
+    .ask-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 2.5rem;
+    }
+    .ask-photo {
+      --photo-ratio: 2 / 1;
+      grid-column: 1 / -1;
+    }
+    .holidays ul {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .holidays {
+      margin-block-start: 5rem;
+      padding-block: 3rem 3.5rem;
+    }
+    .board {
+      padding-block-start: 5rem;
+    }
+    .board .section-head {
+      margin-block-end: 1.75rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .ask {
+      margin-block-start: 5rem;
+    }
+    .ask-grid:not(.ask-grid--plain) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 4fr);
+      gap: clamp(2rem, 3.5vw, 3.5rem);
+      padding-block: 0 2.5rem;
+    }
+    .ask-grid--plain {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4rem;
+      padding-block: 3.5rem;
+    }
+    .ask-grid > :global(.q-card) {
+      padding-block-start: 3rem;
+    }
+    .ask-photo {
+      --photo-ratio: auto;
+      grid-column: auto;
+      margin-inline: 0;
+    }
+    .ask-photo :global(figcaption) {
+      padding-inline: 0;
+    }
+    .holidays ul {
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
   }
 </style>

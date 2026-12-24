@@ -1,147 +1,439 @@
 ---
 // 「今天的世界」:純靜態、無 JS(§6.3)。資料來自 lib/data.mjs 的 todayWorld()——
-// topics index + facts.json observances[].occurrences,依國家分組、依距今天數排序,
-// 最多 8 國、每國最多 3 項。這裡的國家是內容裡的國家(節日辦在哪國),與投票的
-// 語言社群判定無關,允許出現。
+// topics index + facts.json observances[].occurrences,最多 8 國、每國最多 3 項。
+//
+// 2026-12 改版:資料一筆不少,只換分組的軸。原本是「國家 → 那一國最近的日子」,同一個
+// 聖誕節會散在七個國家底下;現在是「一個日子 → 各地叫什麼、放不放假」,因為這個站要給人看的
+// 就是同一件事在不同地方的差別。連結仍指向同一個 Topic,連結文字仍是**那一天的當地原名**
+// (不是 Topic 標題,緣由:2026-08-27 en build 的 D3 重複段落)。
+//
+// 放不放假取自年度假日表(holidayStatusOn),文字沿用 holidays.status_*;判不出來就不印。
 import { t } from '../lib/i18n.mjs';
 import { withBase } from '../lib/paths.mjs';
-import { countryName } from '../lib/data.mjs';
-import { countryFlag, calendarDate } from '../lib/format.mjs';
-import { fillTemplate } from '../lib/seo.mjs';
-import { holidayCellsFor } from '../lib/holidays.mjs';
-import { holidayLinksEnabled } from '../lib/seo-holdout.mjs';
+import { countryName, coverHeroSources, coverPath } from '../lib/data.mjs';
+import { calendarDate } from '../lib/format.mjs';
+import { bigDate, countryLang } from '../lib/big-date.mjs';
+import { plainLabel } from '../lib/plain-label.mjs';
+import { holidayStatusOn } from '../lib/holidays.mjs';
+import { photoFor } from '../lib/photos.mjs';
+import Photo from './Photo.astro';
 
+interface Item {
+  topic_id: string;
+  slug: string;
+  title: string;
+  local_name: string | null;
+  starts_on: string;
+  ends_on: string | null;
+}
 interface Props {
-  countries: Array<{
-    country_code: string;
-    items: Array<{
-      topic_id: string;
-      slug: string;
-      title: string;
-      local_name: string | null;
-      starts_on: string;
-      ends_on: string | null;
-    }>;
-  }>;
+  countries: Array<{ country_code: string; items: Item[] }>;
   heading: string;
 }
-
 const { countries, heading } = Astro.props;
 
-// 假日總表入口(2026-12-07)。/holidays/<cc>/<年>/ 在 9 月有點擊、平均第 8 名,之後曝光歸零;
-// 站內只有逐國頁底部連得到它,而逐國頁過半是 noindex。這一區本來就是「國家 → 那一國的日子」,
-// 所以每個國家底下多一列:今年與明年的假日總表。判準仍是 holidayCellsFor()(薄頁不產出),
-// 不會連到 404。連結文字沿用假日總表自己的標題(holidays.heading),不另寫文案。
-const thisYear = new Date().getUTCFullYear();
-const holidayYearsOf = (code: string) => (holidayLinksEnabled()
-  ? holidayCellsFor(code).filter((y) => Number(y) >= thisYear).slice(0, 2)
-  : []);
+const byTopic = new Map();
+for (const country of countries) {
+  for (const item of country.items) {
+    const group = byTopic.get(item.topic_id)
+      || { slug: item.slug, title: item.title, starts_on: item.starts_on, places: [] };
+    if (item.starts_on < group.starts_on) group.starts_on = item.starts_on;
+    group.places.push({ ...item, code: country.country_code });
+    byTopic.set(item.topic_id, group);
+  }
+}
+// 主角 = 最多地方同時在過的那一個(同數看誰先到),因為這一區要給人看的是「同一天、不同做法」。
+// 跨度超過一個月的(日光節約時間這一類)不是「一個日子」,排到最後。其餘依日期先後。
+const dayNum = (iso) => Date.parse(`${iso}T00:00:00Z`) / 86400000;
+const isLong = (group) => group.places.every((p) => p.ends_on && dayNum(p.ends_on) - dayNum(p.starts_on) > 31);
+const byDate = [...byTopic.values()].sort((a, b) => Number(isLong(a)) - Number(isLong(b))
+  || a.starts_on.localeCompare(b.starts_on)
+  || b.places.length - a.places.length
+  || a.slug.localeCompare(b.slug));
+const lead = byDate.reduce((best, group) => {
+  if (!best) return group;
+  return !isLong(group) && group.places.length > best.places.length ? group : best;
+}, null);
+const next = byDate.filter((group) => group !== lead);
+// 主角的大日期 = 最多地方用的那一天(情人節:五地裡四地是 2.14,不是印度情人週開始的 2.7)
+if (lead) {
+  const count = new Map();
+  for (const place of lead.places) count.set(place.starts_on, (count.get(place.starts_on) || 0) + 1);
+  lead.starts_on = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
+}
+// 照片拍的那一國必須就在這一組裡:兒童節的日本照片,不能放在中國六一兒童節那一組。
+const groupPhoto = (group) => photoFor(group.slug, 'home', group.places.map((p) => p.code));
+
+const leadPhoto = lead ? groupPhoto(lead) : null;
+const leadCover = lead && !leadPhoto ? (coverHeroSources(lead.slug).w1200 || coverPath(lead.slug)) : null;
+const statusOf = (place) => {
+  const status = holidayStatusOn(place.code, place.starts_on);
+  return status ? t(`holidays.status_${status}`) : null;
+};
+const span = (place) => (place.ends_on
+  ? `${calendarDate(place.starts_on)} – ${calendarDate(place.ends_on)}`
+  : calendarDate(place.starts_on));
+// 「不放假」與「放假」一眼要分得出來:放假的實心方塊,不放假的空心
+const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn(place.code, place.starts_on));
 ---
 
 <section class="tw">
-  <h2 class="tw-heading">{heading}</h2>
-  {countries.length === 0 ? (
-    <p class="tw-empty">{t('q.today_world_empty')}</p>
+  {!lead ? (
+    <div class="shell">
+      <h2 class="tw-heading">{plainLabel(heading)}</h2>
+      <p class="tw-empty">{t('q.today_world_empty')}</p>
+    </div>
   ) : (
-    <ul class="tw-countries">
-      {countries.map((country) => (
-        <li class="tw-country">
-          <p class="tw-country-name">
-            <span aria-hidden="true">{countryFlag(country.country_code)}</span> {countryName(country.country_code)}
+    <Fragment>
+      <div class="tw-lead">
+        <div class="tw-photo">
+          {leadPhoto && <Photo photo={leadPhoto} eager sizes="(max-width: 1023px) 100vw, 58vw" />}
+          {leadCover && <img class="tw-cover" src={withBase(leadCover)} alt="" width="1200" height="675" fetchpriority="high" />}
+        </div>
+        <div class="tw-panel">
+          <h2 class="tw-heading">{plainLabel(heading)}</h2>
+          <p class="tw-day">
+            <time class="tw-num" datetime={lead.starts_on}>{bigDate(lead.starts_on)}</time>
+            <span class="tw-topic">{lead.title} <span class="tw-full">{calendarDate(lead.starts_on)}</span></span>
           </p>
-          <ul class="tw-items">
-            {country.items.map((item) => (
-              <li class="tw-item">
-                {/* 連結文字用**那一天的名字**(local_name),不是 Topic 標題。
-                    2026-08-27:首頁同時有這個「今天的世界」區塊與底下的 Topic 清單,
-                    兩邊都印 Topic 標題 = 同一段文字在同一頁出現兩次,en build 被
-                    check-rendered-depth 的 D3 擋下(門檻 40 字元,短的 CJK 標題一直躲過)。
-                    修法不是砍區塊(版面的權威是產品草案,§55 明訂首頁必須有「現在」),
-                    而是讓這一區印它本來就該印的東西:今天正在發生的**那個日子**。
-                    沒有 local_name 時才退回 Topic 標題。 */}
-                <a href={withBase(`topic/${item.slug}/`)}>{item.local_name || item.title}</a>
-                <span class="tw-date">
-                  {' · '}
-                  {item.ends_on ? `${calendarDate(item.starts_on)} – ${calendarDate(item.ends_on)}` : calendarDate(item.starts_on)}
-                </span>
+          <ul class="tw-places">
+            {lead.places.map((place) => (
+              <li>
+                <a href={withBase(`topic/${place.slug}/`)} data-topic-slug={place.slug}>
+                  <span class="tw-country">{countryName(place.code)}</span>
+                  <span class="tw-name" lang={place.local_name ? countryLang(place.code) : undefined}>{place.local_name || place.title}</span>
+                  {statusOf(place) && (
+                    <span class:list={['tw-status', isOff(place) && 'is-off']}>{statusOf(place)}</span>
+                  )}
+                  {(place.starts_on !== lead.starts_on || place.ends_on) && <span class="tw-date">{span(place)}</span>}
+                </a>
               </li>
             ))}
-            {holidayYearsOf(country.country_code).length > 0 && (
-              <li class="tw-item tw-holidays">
-                {holidayYearsOf(country.country_code).map((y) => (
-                  <a
-                    data-cta="home-holiday-calendar"
-                    href={withBase(`holidays/${country.country_code.toLowerCase()}/${y}/`)}
-                  >{fillTemplate(t('holidays.heading'), { year: y, country: countryName(country.country_code) })}</a>
-                ))}
-              </li>
-            )}
           </ul>
-        </li>
-      ))}
-    </ul>
+        </div>
+      </div>
+
+      {next.length > 0 && (
+        <div class:list={['tw-next', 'shell', !groupPhoto(next[0]) && 'tw-next--plain']}>
+          {next.map((group, i) => {
+            const photo = groupPhoto(group);
+            return (
+              <article class:list={['tw-item', i === 0 ? 'tw-item--big' : 'tw-item--small', !photo && 'tw-item--plain']}>
+                {photo && <div class="tw-item-photo"><Photo photo={photo} sizes={i === 0 ? '(max-width: 767px) 100vw, 60vw' : '(max-width: 767px) 45vw, 30vw'} /></div>}
+                <div class="tw-item-text">
+                  <h3>
+                    <time class="tw-item-num" datetime={group.starts_on}>{bigDate(group.starts_on)}</time>
+                    <span>{group.title} <span class="tw-full">{calendarDate(group.starts_on)}</span></span>
+                  </h3>
+                  <ul>
+                    {group.places.map((place) => (
+                      <li>
+                        <span class="tw-country">{countryName(place.code)}</span>
+                        <a href={withBase(`topic/${place.slug}/`)} data-topic-slug={place.slug} lang={place.local_name ? countryLang(place.code) : undefined}>{place.local_name || place.title}</a>
+                        {(place.starts_on !== group.starts_on || place.ends_on) && <span class="tw-date">{span(place)}</span>}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </Fragment>
   )}
 </section>
 
 <style>
-  .tw {
-    border: 0.0625rem solid var(--color-line);
-    border-block-start: 0.25rem solid var(--color-accent);
-    border-radius: var(--radius-md);
-    padding: clamp(1.25rem, 4vw, 2rem);
-    background: var(--color-white);
-    box-shadow: var(--shadow-card);
-  }
-  .tw-heading {
-    margin: 0 0 1rem;
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
-  }
-  .tw-empty {
-    margin: 0;
-    font-size: var(--text-sm);
-    color: var(--color-ink-muted);
-  }
-  .tw-countries {
+  ul {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: 1rem;
   }
-  .tw-country-name {
-    margin: 0 0 0.35rem;
-    font-size: var(--text-base);
-    font-weight: 700;
-  }
-  .tw-items {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 0 1.25rem;
-    display: grid;
-    gap: 0.3rem;
-  }
-  .tw-item {
-    font-size: var(--text-sm);
-    line-height: 1.4;
-  }
-  .tw-item a {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-decoration: none;
-  }
-  .tw-item a:hover {
-    text-decoration: underline;
-  }
-  .tw-date {
+  .tw-empty {
     color: var(--color-ink-muted);
   }
-  .tw-holidays {
+
+  /* ── 主角:一張滿版照片 + 一整塊黃底的七地對照 ── */
+  .tw-lead {
+    display: grid;
+  }
+  .tw-photo {
+    --photo-ratio: 4 / 3;
+    position: relative;
+    min-width: 0;
+  }
+  .tw-cover {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .tw-photo :global(figcaption) {
+    padding-inline: clamp(1rem, 4vw, 2.5rem);
+    margin-block: 0.4rem;
+  }
+  .tw-panel {
+    background: var(--color-signal);
+    color: var(--color-text);
+    padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 0.75rem;
+  }
+  .tw-heading {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .tw-day {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1rem;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin: 0;
   }
-  .tw-holidays a {
+  .tw-num,
+  .tw-topic,
+  .tw-item-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+  }
+  .tw-num {
+    font-size: var(--text-num);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+  }
+  .tw-topic {
+    font-size: var(--text-xl);
+    line-height: 1.2;
+  }
+  .tw-full {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: var(--text-xs);
     font-weight: 400;
+    line-height: 1.4;
+  }
+  .tw-item .tw-full {
+    color: var(--color-ink-muted);
+  }
+  .tw-places {
+    margin-block-start: 0.75rem;
+  }
+  .tw-places li {
+    border-block-start: 0.0625rem solid var(--color-signal-deep);
+  }
+  .tw-places a {
+    display: grid;
+    grid-template-columns: var(--country-col) minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: baseline;
+    padding-block: 0.45rem;
+    color: inherit;
+    text-decoration: none;
+  }
+  .tw-country {
+    grid-row: 1 / span 2; /* 國名折成兩行時,不把右邊兩行推開 */
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  .tw-name {
+    word-spacing: 0.08em;
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 800;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+  .tw-places a:hover .tw-name {
+    text-decoration: underline;
+    text-decoration-thickness: 0.125rem;
+    text-underline-offset: 0.15em;
+  }
+  .tw-status,
+  .tw-places .tw-date {
+    grid-column: 2;
+    font-size: var(--text-xs);
+    line-height: 1.4;
+  }
+  /* 放假 = 實心方塊,不放假 = 空心;形狀不同,不靠顏色 */
+  .tw-status::before {
+    content: '';
+    display: inline-block;
+    inline-size: 0.6em;
+    block-size: 0.6em;
+    margin-inline-end: 0.45em;
+    border: 0.125rem solid currentColor;
+  }
+  .tw-status.is-off::before {
+    background: currentColor;
+  }
+
+  /* ── 接下來的日子:第一則大圖在右,其餘小圖在左,左右錯開 ── */
+  .tw-next {
+    display: grid;
+    gap: 2.25rem;
+    padding-block: 2.25rem 0;
+  }
+  .tw-item {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .tw-item h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 0.75rem;
+    margin: 0 0 0.25rem;
+    font-size: var(--text-lg);
+  }
+  .tw-item-num {
+    font-size: var(--text-3xl);
+    line-height: 1;
+  }
+  .tw-item li {
+    display: grid;
+    grid-template-columns: var(--country-col) minmax(0, 1fr);
+    gap: 0 0.75rem;
+    align-items: baseline;
+    padding-block: 0.3rem;
+    line-height: 1.4;
+  }
+  .tw-item li a {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    color: var(--color-text);
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.1875rem;
+  }
+  .tw-item li .tw-date {
+    grid-column: 2;
+    font-size: var(--text-xs);
+    color: var(--color-ink-muted);
+  }
+  .tw-item--big .tw-item-photo {
+    --photo-ratio: 3 / 2;
+  }
+  .tw-item--small .tw-item-photo {
+    --photo-ratio: 1;
+  }
+  .tw-item--small:not(.tw-item--plain) {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1rem;
+  }
+
+  .tw-item--small li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .tw-item--small li .tw-date {
+    grid-column: 1;
+  }
+  .tw-item--small li .tw-country {
+    grid-row: auto;
+  }
+  .tw-item--small li a {
+    justify-self: start;
+  }
+  @media (max-width: 767.98px) {
+    .tw-item--small:not(.tw-item--plain) :global(.photo) {
+      display: contents;
+    }
+    .tw-item--small:not(.tw-item--plain) .tw-item-photo {
+      display: contents;
+    }
+    .tw-item--small:not(.tw-item--plain) :global(figcaption) {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-block-start: -0.5rem;
+    }
+  }
+  @media (min-width: 768px) {
+    /* 大圖在右、跨兩列;左欄上面是它的文字,下面接第二個日子 */
+    .tw-next {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      grid-template-rows: auto 1fr;
+      gap: 3rem clamp(2rem, 5vw, 5rem);
+      padding-block-start: 3.5rem;
+    }
+    .tw-item--big:not(.tw-item--plain) {
+      display: contents;
+    }
+    .tw-item--big .tw-item-photo {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
+    .tw-item--big .tw-item-text {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .tw-item--small:nth-child(2) {
+      grid-column: 1;
+      align-self: end;
+    }
+    .tw-item--small:not(.tw-item--plain) {
+      grid-template-columns: minmax(0, 1fr);
+      --photo-ratio: 3 / 2;
+      gap: 1rem;
+    }
+  }
+  @media (min-width: 768px) {
+    /* 第一則沒有照片:改成三欄短欄,不留半邊空白 */
+    .tw-next--plain {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: none;
+      gap: 2.5rem;
+    }
+    .tw-next--plain .tw-item--small:nth-child(2) {
+      grid-column: auto;
+      align-self: start;
+    }
+    .tw-next--plain .tw-item--small:not(.tw-item--plain) {
+      grid-template-columns: minmax(0, 1fr);
+      --photo-ratio: 3 / 2;
+    }
+  }
+  @media (min-width: 1024px) {
+    .tw-lead {
+      grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    }
+    .tw-photo {
+      --photo-h: 100%;
+      --photo-ratio: auto;
+      background: var(--color-signal);
+    }
+    .tw-photo :global(.photo) {
+      display: grid;
+      grid-template-rows: minmax(0, 1fr) auto;
+      block-size: 100%;
+    }
+    /* 照片高度跟右邊那一塊走,不自己撐高 */
+    .tw-photo :global(.photo img) {
+      min-block-size: 0;
+      block-size: 0;
+      min-height: 100%;
+    }
+    .tw-photo :global(figcaption) {
+      background: var(--color-white);
+      margin: 0;
+      padding: 0.5rem 1rem 0 max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem));
+    }
+    .tw-panel {
+      padding: 1.5rem max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem)) 1.25rem clamp(1.5rem, 3vw, 3rem);
+      margin-block-end: 2.1rem;
+    }
+    .tw-item--small:not(.tw-item--plain) {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: 1.25rem;
+    }
+    .tw-places a {
+      grid-template-columns: var(--country-col) minmax(0, 1fr) auto;
+    }
+    .tw-places .tw-status {
+      grid-column: 3;
+    }
+    .tw-places .tw-date {
+      grid-column: 2 / -1;
+    }
   }
 </style>

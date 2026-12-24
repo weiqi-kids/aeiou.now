@@ -381,7 +381,7 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
       const hit = (cfg.askCountries || []).find((c) => c.code === post.target_country);
       if (hit) {
         item.appendChild(el('p', 'room-post-ask',
-          hit.flag + ' ' + fill(cfg.i18n.askBadge, { country: hit.name })));
+          fill(cfg.i18n.askBadge, { country: hit.name })));
       }
     }
 
@@ -451,7 +451,7 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
     any.value = '';
     select.appendChild(any);
     list.forEach((country) => {
-      const option = el('option', null, country.flag + ' ' + country.name);
+      const option = el('option', null, country.name);
       option.value = country.code;
       select.appendChild(option);
     });
@@ -564,21 +564,13 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
 </script>
 
 <style>
-  /* 討論串是主題頁的主體,不是附屬面板:白底大面積 + 主色上緣,關閉時退成安靜的告示。 */
+  /* 討論串是主題頁的主體:不畫框,發文框本身就是最大的一塊。 */
   .room {
-    border: 0.0625rem solid var(--color-line);
-    border-block-start: 0.25rem solid var(--color-accent);
-    border-radius: var(--radius-md);
-    padding: clamp(1.25rem, 4vw, 2.5rem);
-    background: var(--color-white);
-    box-shadow: var(--shadow-card);
+    min-width: 0;
   }
   /* 拿不到資料時刻意做成「安靜的告示」而不是錯誤警告:降級不是故障。
      但版位要留著——討論串是這一頁的主體,這一態也不該縮成一條細線。 */
   .room[data-room-state='unavailable'] {
-    border-block-start-color: var(--color-line-strong);
-    background: var(--color-bg-light);
-    box-shadow: none;
     min-block-size: 10rem;
     display: flex;
     flex-direction: column;
@@ -654,18 +646,21 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
   .room :global(.room-composer-input) {
     font-family: var(--font-sans);
     font-size: var(--text-base);
-    padding: 0.625rem 0.875rem;
-    border: 0.0625rem solid var(--color-line-strong);
-    border-radius: var(--radius-md);
-    min-height: 6rem;
+    padding: 0.875rem 1rem;
+    border: 0;
+    border-block-end: 0.1875rem solid var(--color-text);
+    background: var(--color-wash);
+    color: var(--color-text);
+    min-height: clamp(6.5rem, 4rem + 8vw, 10rem);
+    resize: vertical;
   }
   .room :global(.room-composer-submit) {
     justify-self: end;
     font-family: var(--font-sans);
     font-size: var(--text-sm);
-    padding: 0.4rem 1.75rem;
+    font-weight: 700;
+    padding: 0.6rem 2.25rem;
     border: 0;
-    border-radius: var(--radius-md);
     background: var(--color-primary);
     color: var(--color-white);
     cursor: pointer;
@@ -682,7 +677,6 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
     color: var(--color-text);
     background: var(--color-white);
     border: 1px solid var(--color-line);
-    border-radius: 0.5rem;
     padding: 0.4rem 0.6rem;
     max-width: 100%;
   }
@@ -697,11 +691,8 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
     font-size: var(--text-sm);
   }
   .room :global(.room-post) {
-    background: var(--color-bg-light);
-    border: 0.0625rem solid var(--color-line);
-    border-radius: var(--radius-md);
-    padding: 1rem 1.25rem;
-    margin-block-end: 1.25rem;
+    border-block-start: 0.0625rem solid var(--color-line-strong);
+    padding-block: 1.25rem;
   }
   .room :global(.room-post-meta),
   .room :global(.room-comment-meta) {
@@ -853,7 +844,6 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
     font-size: var(--text-sm);
     padding: 0.35rem 0.75rem;
     border: 0.0625rem solid var(--color-line-strong);
-    border-radius: var(--radius-pill);
     background: var(--color-white);
   }
   .room :global(.room-comment-submit) {
@@ -861,7 +851,6 @@ const roomConfigJson = JSON.stringify(roomConfig).replace(/</g, '\\u003c');
     font-size: var(--text-sm);
     padding: 0.35rem 1.25rem;
     border: 0.0625rem solid var(--color-primary);
-    border-radius: var(--radius-pill);
     background: var(--color-white);
     color: var(--color-primary);
     cursor: pointer;

@@ -9,6 +9,60 @@
   box-sizing: border-box;
 }
 
+/* 標題字(自架子集,見 variables.css 的說明) */
+@font-face {
+  font-family: 'Aeiou Latin';
+  src: url('/fonts/archivo-condensed.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0020-024F, U+1E00-1EFF, U+2010-2027, U+20B9;
+}
+@font-face {
+  font-family: 'Aeiou Display TC';
+  src: url('/fonts/display-zh-TW.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Aeiou Display SC';
+  src: url('/fonts/display-zh-CN.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Aeiou Display JP';
+  src: url('/fonts/display-ja.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Aeiou Display HI';
+  src: url('/fonts/display-hi.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0900-097F, U+200C-200D, U+25CC;
+}
+/* en / id / pt-BR 站只有各地原名用得到漢字與假名,另給一個小檔 */
+@font-face {
+  font-family: 'Aeiou Display Names';
+  src: url('/fonts/display-names.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+3000-30FF, U+4E00-9FFF, U+FF00-FFEF;
+}
+html[lang='zh-CN'] { --font-cjk-display: 'Aeiou Display SC'; }
+html[lang='ja'] { --font-cjk-display: 'Aeiou Display JP'; }
+html[lang='hi'] { --font-cjk-display: 'Aeiou Display HI', 'Aeiou Display Names'; }
+html[lang='en'],
+html[lang='id'],
+html[lang='pt-BR'] { --font-cjk-display: 'Aeiou Display Names'; }
+
+/* 語系差異:國名欄寬(Indonesia、インドネシア 比「印尼」長)、天城文的大日期要小一級 */
+html { --country-col: 6.5rem; }
+html[lang='zh-TW'] { --country-col: 4rem; }
+html[lang='zh-CN'] { --country-col: 6rem; }
+html[lang='hi'] { --text-num: clamp(4.5rem, 3rem + 5vw, 7.5rem); }
+
 html {
   font-family: var(--font-sans);
   color: var(--color-text);
@@ -35,12 +89,13 @@ body {
   flex-direction: column;
 }
 
-/* 標題走襯線顯示字（報頭感）；內文維持無襯線，兩者對比就是層次的第一層。 */
+/* 標題走特黑顯示字,內文走系統字:粗細對比就是第一層層次。 */
 h1,
 h2,
 h3 {
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 800;
+  word-spacing: 0.08em; /* 窄體的空格太窄,拉丁語系的字會黏在一起 */
   text-wrap: balance;
 }
 
@@ -69,7 +124,15 @@ video {
 /* RWD：mobile-first，斷點只用 min-width 640 / 768 / 1024 / 1280 */
 .container {
   width: 100%;
-  max-width: 72rem;
+  max-width: 85rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2.5rem);
+}
+
+/* 滿版頁(首頁、Topic 頁)裡的內容寬:與刊頭、頁尾同一條左右邊線 */
+.shell {
+  width: 100%;
+  max-width: 85rem;
   margin-inline: auto;
   padding-inline: clamp(1rem, 4vw, 2.5rem);
 }
@@ -89,13 +152,11 @@ video {
   font-weight: 600;
 }
 
-/* 區塊抬頭：粗規線 + 序號 + 標題。六個區塊靠這個一致的抬頭建立分區感。 */
+/* 區塊抬頭:標題 + 右側入口。分區靠留白與構圖,不靠規線。 */
 .section-head {
   display: flex;
   align-items: baseline;
   gap: 0.75rem;
-  border-block-start: 0.125rem solid var(--color-text);
-  padding-block-start: 0.75rem;
   margin-block-end: 1.5rem;
   flex-wrap: wrap;
 }
@@ -125,8 +186,7 @@ video {
   gap: 0.3em;
   font-size: var(--text-xs);
   line-height: 1.4;
-  padding: 0.1em 0.7em;
-  border-radius: var(--radius-pill);
+  padding: 0.1em 0.5em;
   border: 0.0625rem solid var(--color-line-strong);
   color: var(--color-ink-soft);
   background: var(--color-white);

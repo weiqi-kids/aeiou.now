@@ -127,7 +127,7 @@ const withPosts = !!topic.topic_id;
     border-block-start: 0.0625rem solid var(--color-line);
   }
   .row:first-child {
-    border-block-start: 0.125rem solid var(--color-text);
+    border-block-start: 0.1875rem solid var(--color-text);
   }
   .row-link {
     display: grid;
@@ -212,7 +212,7 @@ const withPosts = !!topic.topic_id;
     font-size: var(--text-lg);
     font-weight: 700;
     line-height: 1.3;
-    color: var(--color-primary);
+    color: var(--color-text);
   }
   .row-badges {
     display: flex;
@@ -280,30 +280,23 @@ const withPosts = !!topic.topic_id;
     }
   }
 
-  /* 桌機:左欄主題介紹 / 右欄該 Topic 最高的三篇,水平並排。
-     左欄變窄了,所以熱度級距收回標題底下靠右(就是草案版面那一格),不再跟標題搶同一行。 */
+  /* 桌機:有人發言的列才分左右兩欄(右 = 該 Topic 最高的三篇);
+     沒有貼文的列整列都給主題介紹,右半邊不留空(2026-12 改版)。 */
   @media (min-width: 1024px) {
-    .row {
-      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-      column-gap: clamp(1.25rem, 3vw, 2.5rem);
-      align-items: start;
-    }
-    .row-link {
-      grid-template-columns: 3rem minmax(0, 1fr);
-    }
-    .row--flush .row-link {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .row-heat {
-      grid-column: 2;
-      justify-self: end;
-    }
-    .row--flush .row-heat {
-      grid-column: 1;
+    .row-main {
+      grid-template-columns: 16rem minmax(0, 1fr);
+      gap: 1.5rem;
     }
     .row-thread {
       margin-inline-start: 0;
-      padding-block-start: 1.25rem;
+    }
+    .row:has(.row-thread > :global([data-room-state='open']:not([hidden]))) {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+      column-gap: clamp(1.25rem, 3vw, 2.5rem);
+      align-items: start;
+    }
+    .row:has(.row-thread > :global([data-room-state='open']:not([hidden]))) .row-thread {
+      padding-block-start: 0.5rem;
     }
   }
 </style>
