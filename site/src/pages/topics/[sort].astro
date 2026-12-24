@@ -27,6 +27,8 @@
 // 任何 fetch 失敗 → 維持靜態順序,不清空、不顯示錯誤(見頁尾 script)。
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import TopicBoard from '../../components/TopicBoard.astro';
+import PhotoCredits from '../../components/PhotoCredits.astro';
+import { topicPhoto, photoThumb } from '../../lib/photos.mjs';
 import { t } from '../../lib/i18n.mjs';
 import { sortLabel } from '../../lib/nav.mjs';
 import { dateTime } from '../../lib/format.mjs';
@@ -95,7 +97,6 @@ if (sort === 'today') {
 
 const total = groups.reduce((n, group) => n + group.rows.length, 0);
 const label = sortLabel(sort);
-const emoji = { today: '🔥', nearby: '📍', events: '🎉' }[sort];
 const representativeTopic = groups
   .flatMap((group) => group.rows)
   .map((row) => row.topic)
@@ -105,7 +106,8 @@ const representativeCover = representativeTopic ? coverPath(representativeTopic.
 // 先 preload,瀏覽器才不必等解析到 <picture>。TopicRow 用 <source type="image/webp">
 // 無 media,所以這裡也只給一筆、不帶 media —— 兩邊必須一致,否則會下載兩個檔。
 const firstRowSlug = groups[0]?.rows?.[0]?.topic?.slug || null;
-const firstRowThumb = firstRowSlug ? coverThumbPath(firstRowSlug) : null;
+const firstRowPhoto = topicPhoto(firstRowSlug);
+const firstRowThumb = firstRowPhoto ? photoThumb(firstRowPhoto) : (firstRowSlug ? coverThumbPath(firstRowSlug) : null);
 const heroPreloads = firstRowThumb
   ? [{ href: withBase(firstRowThumb), type: 'image/webp' }]
   : null;
@@ -125,7 +127,7 @@ const sortConfigJson = sortConfig
   preloadImages={heroPreloads}
 >
   <header class="sort-head">
-    <h1><span class="sort-emoji" aria-hidden="true">{emoji}</span>{label}</h1>
+    <h1>{label}</h1>
   </header>
 
   {total === 0 && <p class="sort-empty">{empty}</p>}
@@ -149,6 +151,7 @@ const sortConfigJson = sortConfig
       )
     )}
   </div>
+  <PhotoCredits topics={groups.flatMap((group) => group.rows.map((row) => row.topic))} />
 </BaseLayout>
 
 <script>
@@ -258,9 +261,6 @@ const sortConfigJson = sortConfig
   }
   .sort-head h1 {
     margin: 0.5rem 0 0;
-  }
-  .sort-emoji {
-    margin-inline-end: 0.4rem;
   }
   .sort-empty {
     color: var(--color-ink-muted);

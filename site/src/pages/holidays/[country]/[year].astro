@@ -22,7 +22,7 @@ import { featuredQuestion, HOLIDAY_FALLBACK_TOPIC } from '../../../lib/questions
 import { t } from '../../../lib/i18n.mjs';
 import { LOCALE, LOCALES } from '../../../lib/config.mjs';
 import { countryName } from '../../../lib/data.mjs';
-import { countryFlag, calendarDate } from '../../../lib/format.mjs';
+import { calendarDate } from '../../../lib/format.mjs';
 import { paragraphs } from '../../../lib/prose.mjs';
 import { longWeekendsFor, holidayDayCounts } from '../../../lib/holidays.mjs';
 import { withBase } from '../../../lib/paths.mjs';
@@ -149,7 +149,7 @@ const holidaySourceLabels = sourceLabels(allSources);
   imageAlt={heading}
 >
   <header class="hol-head">
-    <h1>{countryFlag(code)} {heading}</h1>
+    <h1>{heading}</h1>
     <p class="hol-lead">{lead}</p>
   </header>
 
@@ -286,7 +286,7 @@ const holidaySourceLabels = sourceLabels(allSources);
       <p class="hol-nav-label">{t('holidays.other_countries')}</p>
       <ul>
         {otherCountries.map((c) => (
-          <li><a href={withBase(`holidays/${c.toLowerCase()}/${year}/`)}>{countryFlag(c)} {countryName(c)}</a></li>
+          <li><a href={withBase(`holidays/${c.toLowerCase()}/${year}/`)}>{countryName(c)}</a></li>
         ))}
       </ul>
     </nav>

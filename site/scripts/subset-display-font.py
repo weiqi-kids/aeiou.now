@@ -52,6 +52,17 @@ def charsets():
             rows = data if isinstance(data, list) else data.get('questions', [])
             for row in rows:
                 per[loc].update(row.get('text') or '')
+    # 頁面小標寫在 seo.mjs(「快速回答」等);店家與活動名稱在 data/places、data/events
+    with open(os.path.join(ROOT, 'site', 'src', 'lib', 'seo.mjs'), encoding='utf-8') as fh:
+        copy = {c for c in fh.read() if CJK(c)}
+    cities = {'zh-TW': 'taipei', 'zh-CN': 'shanghai', 'ja': 'tokyo'}
+    for loc, city in cities.items():
+        per[loc].update(copy)
+        for kind in ('places', 'events'):
+            path = os.path.join(ROOT, 'data', kind, f'{city}.json')
+            if os.path.exists(path):
+                for row in load(path).get(kind) or []:
+                    per[loc].update(str(row.get('name') or ''))
     return per, names
 
 

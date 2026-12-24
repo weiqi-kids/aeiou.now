@@ -22,6 +22,7 @@
 import { t, tOr } from '../lib/i18n.mjs';
 import { withBase } from '../lib/paths.mjs';
 import { coverPath, coverThumbPath, countryName } from '../lib/data.mjs';
+import { topicPhoto, photoThumb } from '../lib/photos.mjs';
 import { isTrendTopic } from '../lib/topic-status.mjs';
 import { emphasisParts } from '../lib/emphasis.mjs';
 import { summaryLead } from '../lib/summary.mjs';
@@ -46,7 +47,9 @@ const tiers = topic.tiers || {};
 const topicHref = withBase(`topic/${topic.slug}/`);
 const coverRel = coverPath(topic.slug);
 const coverSrc = coverRel ? withBase(coverRel) : null;
-const coverThumbRel = coverThumbPath(topic.slug);
+// 有實拍照片就用照片,沒有才用原本的封面圖;作者與授權由清單頁尾的 PhotoCredits 統一標示。
+const photo = topicPhoto(topic.slug);
+const coverThumbRel = photo ? photoThumb(photo) : coverThumbPath(topic.slug);
 const coverThumbSrc = coverThumbRel ? withBase(coverThumbRel) : null;
 const teaser = topic.summary ? summaryLead(topic.summary) : null;
 // 沒有 topic_id 就打不到 /v1/topics/:id/feed(:id 是 ULID 不是 slug),那一列只出左欄。

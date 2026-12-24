@@ -203,6 +203,10 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
     line-height: 0.95;
     letter-spacing: -0.02em;
   }
+  /* 天城文的母音符號高出字頂,行高要留 */
+  .tw-num:lang(hi) {
+    line-height: 1.3;
+  }
   .tw-topic {
     font-size: var(--text-xl);
     line-height: 1.2;
@@ -427,10 +431,16 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
       gap: 1.25rem;
     }
     .tw-places a {
-      grid-template-columns: var(--country-col) minmax(0, 1fr) auto;
+      grid-template-columns: var(--country-col) minmax(min-content, 1fr) minmax(0, auto);
+    }
+    /* 法律狀態那一欄字長(英、葡)時由它折行,當地名稱(圣诞节、クリスマス)不拆字 */
+    .tw-places .tw-name {
+      word-break: keep-all;
+      overflow-wrap: normal;
     }
     .tw-places .tw-status {
       grid-column: 3;
+      max-inline-size: 12rem;
     }
     .tw-places .tw-date {
       grid-column: 2 / -1;

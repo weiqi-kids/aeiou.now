@@ -52,7 +52,7 @@ const apiUrl = import.meta.env.PUBLIC_API_URL || '';
 
 // 首頁與 Topic 頁(有給 heading)只印社群名稱,不放國旗;題庫頁的輸出維持原樣,
 // 否則那一整批頁面的內容指紋會一起變。
-const community = (locale: string) => (heading ? plainLabel(communityLabel(locale)) : communityLabel(locale));
+const community = (locale: string) => plainLabel(communityLabel(locale));
 const askedByText = question.asker_locale
   ? t('q.asked_by').replace('{community}', community(question.asker_locale))
   : null;
@@ -93,7 +93,7 @@ const cardConfigJson = JSON.stringify(cardConfig).replace(/</g, '\\u003c');
 >
   <script type="application/json" data-q-config set:html={cardConfigJson} />
 
-  {heading && <h2 class="q-heading">{heading}</h2>}
+  {heading && <h2 class="q-heading">{plainLabel(heading)}</h2>}
   {askedByText && <p class="q-asked">{askedByText}</p>}
   {askedToText && <p class="q-asked">{askedToText}</p>}
   <p class="q-text">{question.text}</p>
@@ -106,7 +106,6 @@ const cardConfigJson = JSON.stringify(cardConfig).replace(/</g, '\\u003c');
     <div class="q-options" aria-hidden="true">
       {question.options.map((opt) => (
         <button type="button" class="q-option" disabled>
-          <span class="q-option-emoji">{opt.emoji}</span>
           <span class="q-option-label">{opt.label}</span>
         </button>
       ))}
@@ -517,9 +516,6 @@ const cardConfigJson = JSON.stringify(cardConfig).replace(/</g, '\\u003c');
   }
   .q-card :global(.q-option:disabled) {
     cursor: default;
-  }
-  .q-card :global(.q-option-emoji) {
-    display: none;
   }
   .q-card :global(.q-hint),
   .q-card :global(.q-count-note) {

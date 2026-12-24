@@ -171,7 +171,7 @@ function seasonNote(topic) {
           topic={row.topic}
           note={row.note}
           photo={row.photo}
-          sizes={i % 5 === 0 ? '(max-width: 767px) 100vw, 58vw' : '(max-width: 767px) 70vw, 66vw'}
+          sizes={i % 5 === 0 ? '(max-width: 767px) 100vw, 58vw' : `(max-width: 767px) 56vw, ${[0, 56, 26, 40, 32][i % 5]}vw`}
         />
       ))}
     </div>
