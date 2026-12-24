@@ -812,10 +812,10 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
       <script is:inline>
         (function () {
           var wrap = document.querySelector('[data-report-issue]');
-          var room = document.querySelector('[data-room]');
-          // 沒有討論室(例如 API 位址沒設)就沒有地方可以送 —— 那就不要出現這顆按鈕。
-          if (!wrap || !room) return;
-          wrap.hidden = false;
+          if (!wrap) return;
+          // 等討論室真的開了(發文框已經在頁面上)才讓按鈕出現;打不開就沒有地方可以送,不出現。
+          // 不能在這裡直接找 [data-room]:這支 script 執行時,底下的討論室還沒解析到,一定找不到。
+          document.addEventListener('aeiou:room-open', function () { wrap.hidden = false; });
           wrap.querySelector('button').addEventListener('click', function () {
             document.dispatchEvent(new CustomEvent('aeiou:report-issue', { detail: {} }));
           });
@@ -1468,6 +1468,10 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
   }
   .answers-report {
     margin-block-start: 1rem;
+  }
+  /* 上面的 display: flex 會蓋掉 hidden 屬性,要明寫 */
+  .answers-report[hidden] {
+    display: none;
   }
   .report-issue-btn {
     font: inherit;
