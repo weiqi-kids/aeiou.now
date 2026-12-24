@@ -207,6 +207,9 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
         <link>」當 canonical 檢查(見該檔 `attr(html, 'link', 'href')`),
         插到它前面會讓整批頁面報「canonical 必須是 absolute URL」。
         排在這裡對 preload scanner 沒有差別 —— 一樣在 head 的前幾行就被掃到。 */}
+    {/* 大日期與刊名用的拉丁窄體(17KB)先載,免得換字型時版面跳一下。只在滿版頁輸出,
+        其他頁的 <head> 一個字都不變。 */}
+    {wide && <link rel="preload" as="font" type="font/woff2" href={withBase('/fonts/archivo-condensed.woff2')} crossorigin />}
     {(preloadImages || []).map((p) => (
       <link rel="preload" as="image" href={p.href} type={p.type} media={p.media} fetchpriority="high" />
     ))}
@@ -377,6 +380,8 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
     text-decoration: none;
   }
   .wordmark-name {
+    display: block;
+    block-size: 1em; /* 換字型時高度不變 */
     font-family: var(--font-display);
     font-size: var(--text-xl);
     font-weight: 800;
