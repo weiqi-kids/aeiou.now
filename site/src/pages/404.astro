@@ -1,0 +1,122 @@
+---
+// 找不到頁面(2026-12-25 用戶同意補上)。GitHub Pages 對任何不存在的網址都送 dist/404.html,
+// 所以這一頁沒有自己的網址:BaseLayout 的 notFound 會拿掉 canonical、hreflang、og:url 與 JSON-LD,
+// check-seo.mjs 有它自己的一組規則。連結與圖一律經 withBase(從根路徑起算),深層網址底下才不會壞。
+// 不掛討論串:訪客是走錯路進來的,這裡只負責指路,不打 API。
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PhotoCredits from '../components/PhotoCredits.astro';
+import { t } from '../lib/i18n.mjs';
+import { withBase } from '../lib/paths.mjs';
+import { sortHref, sortLabel } from '../lib/nav.mjs';
+import { hotTopics } from '../lib/data.mjs';
+import { topicPhoto, photoThumb } from '../lib/photos.mjs';
+
+// 熱度排前面、而且有實拍照片的四個主題(排序與導覽列捷徑同一份)。
+const topics = hotTopics(Infinity).filter((topic) => topicPhoto(topic.slug)).slice(0, 4);
+---
+
+<BaseLayout
+  title={`${t('notfound.title')} — aeiou.now`}
+  description={t('notfound.title')}
+  indexable={false}
+  notFound
+>
+  <header class="nf-head">
+    <h1>{t('notfound.title')}</h1>
+    <p class="nf-links">
+      <a class="nf-home" href={withBase('')}>{t('notfound.back_home')}</a>
+      <a href={sortHref('events')}>{sortLabel('events')}</a>
+    </p>
+  </header>
+
+  {topics.length > 0 && (
+    <section>
+      <div class="section-head">
+        <h2>{sortLabel('today')}</h2>
+        <a class="nf-all" href={sortHref('today')}>{t('home.rankings_cta')}</a>
+      </div>
+      <ul class="nf-topics">
+        {topics.map((topic) => (
+          <li>
+            <a href={withBase(`topic/${topic.slug}/`)} data-topic-slug={topic.slug}>
+              <img src={withBase(photoThumb(topicPhoto(topic.slug)))} alt="" width="480" height="270" decoding="async" />
+              <span>{topic.title}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <PhotoCredits topics={topics} />
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .nf-head {
+    margin-block-end: clamp(2.5rem, 6vw, 4rem);
+  }
+  .nf-head h1 {
+    margin: 0 0 1.25rem;
+  }
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin: 0;
+  }
+  .nf-home {
+    padding: 0.5rem 1.25rem;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .nf-home:hover {
+    background: var(--color-primary-deep);
+    color: var(--color-white);
+  }
+  .nf-all {
+    font-size: var(--text-sm);
+  }
+  .nf-topics {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem 1rem;
+  }
+  .nf-topics a {
+    display: grid;
+    gap: 0.6rem;
+    color: var(--color-text);
+    text-decoration: none;
+  }
+  .nf-topics img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    background: var(--color-wash);
+  }
+  .nf-topics span {
+    font-family: var(--font-display);
+    font-size: var(--text-lg);
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .nf-topics a:hover span {
+    text-decoration: underline;
+    text-decoration-color: var(--color-signal);
+    text-decoration-thickness: 0.2em;
+  }
+
+  @media (min-width: 1024px) {
+    .nf-topics {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+</style>

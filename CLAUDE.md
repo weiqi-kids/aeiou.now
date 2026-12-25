@@ -112,6 +112,7 @@ World
 | **Topic 頁**(`/topic/<slug>/`) | 單一看板 | ❌ 熱度時窗切換 ❌ 徽章 `<ul>` ❌ 七語堆疊 |
 | **逐國頁**(`/topic/<slug>/<cc>/`) | 一個 Topic 在**一個國家**的答案(2026-08-26 用戶核准) | ❌ 討論室 ❌ 在地/活動區塊 ❌ 熱度 |
 | **假日總表**(`/holidays/<cc>/<年>/`) | 一個**國家**在一年裡的**全部**法定假日,依日期排(2026-08-27 用戶核准) | ❌ 熱度 ❌ 討論室 ❌ 從 Topic 反推的清單 |
+| **找不到頁面**(`404.html`,任何不存在的網址) | 一句話 + 回首頁 + 熱門主題 + 活動入口(2026-12-25 用戶核准) | ❌ canonical／hreflang／JSON-LD(它沒有自己的網址) ❌ 相對路徑 ❌ 討論串 |
 
 > **判準:同一批資料在同一頁出現兩次,就是階層沒分清楚。**
 
@@ -145,7 +146,7 @@ World
   主 sitemap 照舊不列;另產 `sitemap-bing.xml`(`site/scripts/sitemap-bing.mjs`,主 sitemap+這些頁),
   **不寫進 robots.txt**,逐站在 Bing Webmaster 提交
   (`node /mnt/customers/seo-ops/bin/bing-webmaster.mjs --submit-sitemap https://<站>/ https://<站>/sitemap-bing.xml`),IndexNow 也讀它。
-  維持全引擎 noindex 的只有 merged Topic alias 轉址殼頁與筆數不足的排行榜時窗。「可收錄」在本檔與程式裡一律指 Google。
+  維持全引擎 noindex 的只有 merged Topic alias 轉址殼頁、筆數不足的排行榜時窗與 404 頁。「可收錄」在本檔與程式裡一律指 Google。
   查線上:`curl -s https://<站>/topic/<slug>/<cc>/ | grep -o '<meta name="\(robots\|googlebot\)" content="[a-z]*'`
   頁面模板、sitemap、`check-seo.mjs` 三處吃同一支。hreflang 只列「存在且可收錄」的語系
   (逐國頁與假日總表由頁面傳 `pageLocales`／`hreflangLocales` 給 BaseLayout;noindex 頁不輸出 hreflang),

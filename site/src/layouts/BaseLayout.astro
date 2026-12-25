@@ -57,6 +57,9 @@ interface Props {
   /** 可以寫進 hreflang 的語系(必須存在且可收錄)。省略=同 pageLocales。 */
   hreflangLocales?: string[] | null;
   redirectTo?: string | null;
+  /** 404 頁(pages/404.astro):它會在任何網址底下出現,沒有自己的網址,所以不輸出 canonical、og:url、
+   *  hreflang 與 JSON-LD;頁尾語系切換器改連各站首頁。其他頁不要給。 */
+  notFound?: boolean;
   /** 滿版頁(首頁、Topic 頁):main 不設寬度與內距,由頁內的 .shell 自己收。
    *  沒給就完全是舊的輸出,其他頁的 HTML 一個字都不變(sitemap lastmod 不會被推新)。 */
   wide?: boolean;
@@ -78,6 +81,7 @@ const {
   pageLocales = null,
   hreflangLocales = null,
   redirectTo = null,
+  notFound = false,
   wide = false,
   breadcrumbs = [],
   structuredData = [],
@@ -97,7 +101,7 @@ const OG_IMAGE_H = 675;
 const base = import.meta.env.BASE_URL.endsWith('/')
   ? import.meta.env.BASE_URL
   : `${import.meta.env.BASE_URL}/`;
-const routePath = localeRoutePath(canonical.pathname, base);
+const routePath = notFound ? '/' : localeRoutePath(canonical.pathname, base);
 const existingLocales = pageLocales || LOCALES;
 const alternates = LOCALES.filter((locale) => existingLocales.includes(locale)).map((locale) => ({
   locale,
@@ -202,7 +206,7 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
     {redirectUrl && <meta http-equiv="refresh" content={`0;url=${redirectUrl}`} />}
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!notFound && <link rel="canonical" href={canonical} />}
     {/* ⚠ preload 一定要排在 canonical **後面**:check-seo.mjs 是拿「文件裡第一個
         <link>」當 canonical 檢查(見該檔 `attr(html, 'link', 'href')`),
         插到它前面會讓整批頁面報「canonical 必須是 absolute URL」。
@@ -227,7 +231,7 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
     {alternates.filter(({ locale }) => locale !== LOCALE).map(({ locale }) => (
       <meta property="og:locale:alternate" content={OG_LOCALES[locale] || locale} />
     ))}
-    <meta property="og:url" content={canonical} />
+    {!notFound && <meta property="og:url" content={canonical} />}
     {ogImage && <meta property="og:image" content={ogImage} />}
     {ogImage && <meta property="og:image:width" content={String(OG_IMAGE_W)} />}
     {ogImage && <meta property="og:image:height" content={String(OG_IMAGE_H)} />}
@@ -238,7 +242,7 @@ const jumpTopics = hotTopics(2).filter((topic) => topic && topic.slug);
     {ogImage && <meta name="twitter:image" content={ogImage} />}
     {ogImage && <meta name="twitter:image:alt" content={ogImageAlt} />}
     <meta name="author" content={SITE_NAME} />
-    <script type="application/ld+json" set:html={jsonLd} />
+    {!notFound && <script type="application/ld+json" set:html={jsonLd} />}
     {GA4_ID && (
       <script is:inline define:vars={{ GA4_ID }}>
         // GA4:stub 立刻裝好、真正的 gtag/js 等 load 之後才載(2026-08-22 用戶核准)。

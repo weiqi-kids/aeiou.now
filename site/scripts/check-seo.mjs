@@ -103,7 +103,35 @@ function pngDimensions(path) {
   }
 }
 
-const htmlFiles = files(DIST).filter((path) => path.endsWith('.html'));
+// 404 頁(2026-12-25)不走下面的逐頁規則:GitHub Pages 會在任何網址底下送出它,它沒有自己的網址,
+// canonical／hreflang／JSON-LD 寫什麼都是錯的。改套它自己的一組:必須存在、所有引擎 noindex、
+// 不得宣告網址、資源與連結一律從根路徑起算(相對路徑在深層網址底下會壞)。其他頁的規則不變。
+const NOT_FOUND = '404.html';
+{
+  const path = join(DIST, NOT_FOUND);
+  if (!existsSync(path)) {
+    errors.push(`dist 缺 ${NOT_FOUND}（GitHub Pages 會改送英文預設頁）`);
+  } else {
+    const html = readFileSync(path, 'utf8');
+    for (const name of ['robots', 'googlebot']) {
+      if (!new RegExp(`name=["']${name}["'][^>]*content=["'][^"']*noindex`, 'i').test(html)) errors.push(`${NOT_FOUND}:meta ${name} 必須帶 noindex`);
+    }
+    if (/rel=["'](?:canonical|alternate)["']/i.test(html)) errors.push(`${NOT_FOUND}:不得輸出 canonical 或 hreflang`);
+    if (/property=["']og:url["']/i.test(html)) errors.push(`${NOT_FOUND}:不得輸出 og:url`);
+    if (/application\/ld\+json/i.test(html)) errors.push(`${NOT_FOUND}:不得輸出 JSON-LD`);
+    if (count(html, /<title\b/gi) !== 1 || count(html, /<h1\b/gi) !== 1) errors.push(`${NOT_FOUND}:title 與 h1 必須各一個`);
+    const urls = [
+      ...[...html.matchAll(/\s(?:href|src)=["']([^"']*)["']/gi)].map((m) => m[1]),
+      ...[...html.matchAll(/\ssrcset=["']([^"']*)["']/gi)].flatMap((m) => m[1].split(',').map((part) => part.trim().split(/\s+/)[0])),
+      ...[...html.matchAll(/url\(\s*["']?([^"')]+)/gi)].map((m) => m[1]),
+    ];
+    for (const url of urls) {
+      if (!absolute(url) && !url.startsWith('/') && !url.startsWith('data:')) errors.push(`${NOT_FOUND}:「${url}」是相對路徑,在深層網址底下會壞`);
+    }
+  }
+}
+
+const htmlFiles = files(DIST).filter((path) => path.endsWith('.html') && relative(DIST, path) !== NOT_FOUND);
 if (htmlFiles.length === 0) errors.push('dist 沒有 HTML');
 
 for (const path of htmlFiles) {
@@ -202,6 +230,7 @@ if (!existsSync(robots)) errors.push('dist 缺 robots.txt');
 if (existsSync(sitemap)) {
   const xml = readFileSync(sitemap, 'utf8');
   const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
+  if (locs.some((loc) => /\/404(?:\.html|\/)?$/.test(loc))) errors.push('sitemap 不得含 404 頁');
   if (locs.length === 0 || locs.some((loc) => !absolute(loc))) errors.push('sitemap 的 loc 必須是 absolute URL');
   if (!xml.includes('http://www.google.com/schemas/sitemap-image/1.1')) errors.push('sitemap 缺 image namespace');
   const topicIndex = join('src', 'data', 'topics', 'index', `${LOCALE}.json`);
