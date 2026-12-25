@@ -45,7 +45,7 @@ import { calendarDate, dateTime } from '../../lib/format.mjs';
 import { withBase } from '../../lib/paths.mjs';
 import { bigDate, countryLang } from '../../lib/big-date.mjs';
 import { plainLabel, withoutArrow } from '../../lib/plain-label.mjs';
-import { photoFor, topicPhoto, photoSrc, photoSrcset, photoAlt, photoPlace, countryPhotos } from '../../lib/photos.mjs';
+import { photoFor, topicPhoto, shareImagePath, photoSrc, photoSrcset, photoAlt, photoPlace, countryPhotos } from '../../lib/photos.mjs';
 import { compactDescription, fillTemplate, seoCopy, sourceLabel, sourceLabels, SITE_NAME } from '../../lib/seo.mjs';
 import { observanceDates, titleDatesFor } from '../../lib/title-dates.mjs';
 import { calendarLinks, icsFileName } from '../../lib/calendar.mjs';
@@ -95,9 +95,10 @@ const topicIndexEntry = getTopicsIndex().find((x) => x.topic_id === topicId) || 
 // Astro.site 是該站 build 時的正式網域(astro.config.mjs 的 LOCALE_ORIGINS)。
 const pageUrl = new URL(withBase(`topic/${facts?.slug}/`), Astro.site).href;
 
-// cover 圖(1200×675,Google Discover 建議的 16:9 大圖,同時餵 og:image)。檔案不存在時 coverPath() 回 null,
+// cover 圖(1200×675):只在這個 Topic 還沒有實拍照片時用。檔案不存在時 coverPath() 回 null,
 // 整個 <figure> 就不渲染——不留破圖,版面照樣成立。
 const coverRel = coverPath(facts && facts.slug);
+const shareRel = shareImagePath(facts?.slug);
 const coverSrc = coverRel ? withBase(coverRel) : null;
 const heroSources = coverHeroSources(facts && facts.slug);
 // 頁首封面 = 這一頁的 LCP 元素(PSI 實測),先在 <head> preload。
@@ -105,7 +106,7 @@ const heroSources = coverHeroSources(facts && facts.slug);
 // 所以 preload 也**必須逐版本各給一筆、media 與 <source> 完全互補** ——
 // 少一筆或條件寫錯,瀏覽器會兩個檔都抓,比不 preload 還糟。
 // 兩個 <source> 都不存在時就不發 preload(<img> 那個 PNG 不值得搶頻寬)。
-// 2026-12 改版:有實拍照片的 Topic,頁首換成照片(og:image 仍是原本的封面,分享與結構化資料不變)。
+// 2026-12 改版:有實拍照片的 Topic,頁首換成照片(og:image 與結構化資料也用同一張,見 shareImagePath)。
 const headPhoto = topicPhoto(facts?.slug);
 const heroPreloads = headPhoto ? [] : [
   heroSources.w800 && { href: withBase(heroSources.w800), type: 'image/webp', media: '(max-width: 767px)' },
@@ -695,7 +696,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
 <BaseLayout
   title={pageTitle}
   description={metaDescription}
-  image={coverSrc}
+  image={shareRel ? withBase(shareRel) : null}
   imageAlt={title}
   pageType="WebPage"
   canonicalPath={aliasFor ? withBase(`topic/${aliasFor}/`) : null}
@@ -712,8 +713,7 @@ const cardReactionsConfigJson = JSON.stringify(cardReactionsConfig).replace(/</g
       <div class="head-main shell">
         {/* LCP 元素。<picture> 由窄到寬,瀏覽器取第一個 media 命中的 —— 手機拿 800×450
             的 WebP,桌機拿 1200×675 的,兩個都沒有才退回 PNG。
-            PNG 留著不只是備胎:og:image 指的就是它,而社群平台的爬蟲對 WebP 的支援
-            仍然不一致。width/height 一律寫原圖比例,佔位才不會造成 CLS。
+            width/height 一律寫原圖比例,佔位才不會造成 CLS。
             ⚠ 註解不能放在 `{cond && (` 之後的第一個位置 —— 那會把一個 JSX 運算式
             拆成兩個,Astro 編譯直接失敗(2026-08-22 踩過)。 */}
         {headPhoto && <div class="topic-cover topic-cover--photo"><Photo photo={headPhoto} eager sizes="(max-width: 1023px) 100vw, 55vw" /></div>}

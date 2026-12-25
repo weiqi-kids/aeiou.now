@@ -46,11 +46,12 @@ const codes = (topic.country_codes || []).slice(0, 8);
 const tiers = topic.tiers || {};
 const topicHref = withBase(`topic/${topic.slug}/`);
 const coverRel = coverPath(topic.slug);
-const coverSrc = coverRel ? withBase(coverRel) : null;
 // 有實拍照片就用照片,沒有才用原本的封面圖;作者與授權由清單頁尾的 PhotoCredits 統一標示。
 const photo = topicPhoto(topic.slug);
 const coverThumbRel = photo ? photoThumb(photo) : coverThumbPath(topic.slug);
 const coverThumbSrc = coverThumbRel ? withBase(coverThumbRel) : null;
+// <picture> 的退路:有照片時同一張小圖,沒有才是封面原圖
+const coverSrc = photo ? coverThumbSrc : (coverRel ? withBase(coverRel) : null);
 const teaser = topic.summary ? summaryLead(topic.summary) : null;
 // 沒有 topic_id 就打不到 /v1/topics/:id/feed(:id 是 ULID 不是 slug),那一列只出左欄。
 const withPosts = !!topic.topic_id;

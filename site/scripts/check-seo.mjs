@@ -230,7 +230,8 @@ if (existsSync(topicIndexPath)) {
     // machine-owned trend Topic 先以無 cover 的輕量頁發布；manual/文化 Topic 維持
     // Discover cover 與 LCP 首圖硬要求，避免趨勢資料反過來阻塞整站發布。
     if (topic.category !== 'trend') {
-      if (!html.includes('/covers/')) errors.push(`${topic.slug}:缺 Discover cover`);
+      // 2026-12-24 起大圖改用實拍照(photos/og/);新 Topic 還沒有照片時仍可用 covers/。
+      if (!/\/(?:photos\/og|covers)\//.test(html)) errors.push(`${topic.slug}:缺 Discover cover`);
       if (!/fetchpriority=["']high["']/i.test(html)) errors.push(`${topic.slug}:首圖缺 fetchpriority=high`);
     }
   }

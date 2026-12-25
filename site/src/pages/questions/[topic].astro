@@ -13,7 +13,8 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import QuestionCard from '../../components/QuestionCard.astro';
 import { t } from '../../lib/i18n.mjs';
-import { coverPath, questionsByTopic, questionTopicCells, getTopicsIndex } from '../../lib/data.mjs';
+import { shareImagePath } from '../../lib/photos.mjs';
+import { questionsByTopic, questionTopicCells, getTopicsIndex } from '../../lib/data.mjs';
 import { withBase } from '../../lib/paths.mjs';
 import { siteDescription, SITE_OVERVIEW_IMAGE_PATH } from '../../lib/seo.mjs';
 import { summaryLead } from '../../lib/summary.mjs';
@@ -26,7 +27,7 @@ const { topic: slug } = Astro.params;
 const questions = questionsByTopic().get(slug) || [];
 const topic = getTopicsIndex().find((row) => row.slug === slug) || null;
 const topicTitle = topic?.title || slug;
-const cover = coverPath(slug);
+const cover = shareImagePath(slug);
 const topicPath = withBase(`topic/${slug}/`);
 
 // description 不得等於 title(2026-08-20 紅線):這裡說出「這一頁有什麼」——

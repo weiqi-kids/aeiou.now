@@ -84,6 +84,12 @@ How do people express affection?
 | **封面圖 1200×675 PNG** | `site/public/covers/<slug>.png` | `check-topic-calendar.mjs` **exit 1** |
 | taxonomy 白名單 | `scripts/check-final-topic-taxonomy.mjs` 的 `FINAL_SLUGS`(硬編碼) | 該閘門擋下 |
 
+**頁面與分享圖用實拍照**(2026-12-24 用戶決定,AI 插圖逐步換掉):照片登記在
+`site/src/lib/photos.data.json`(作者、授權、原始網址、國家、七語圖說缺一不可),
+檔案放 `site/public/photos/`,再於 `site/` 跑 `python3 scripts/photo-thumbs.py` 與 `python3 scripts/photo-og.py`
+產清單小圖與 1200×675 分享圖。有登記照片的 Topic 就不會再出現 `covers/` 的插圖;
+逐國頁只認那一國的照片,沒有就用文字頁首,不拿別國頂替。下面的封面圖只剩「新 Topic 還沒有照片時的退路」與閘門要件。
+
 **封面圖怎麼產**(2026-08-20 起自動化):
 
 ```bash

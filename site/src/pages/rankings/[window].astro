@@ -9,7 +9,7 @@ import HeatMeter from '../../components/HeatMeter.astro';
 import { t, tOr } from '../../lib/i18n.mjs';
 import { WINDOWS } from '../../lib/config.mjs';
 import PhotoCredits from '../../components/PhotoCredits.astro';
-import { topicPhoto, photoThumb } from '../../lib/photos.mjs';
+import { topicPhoto, photoThumb, shareImagePath } from '../../lib/photos.mjs';
 import { getGlobalRanking, getTopicsIndex, countryName, coverPath, coverThumbPath } from '../../lib/data.mjs';
 import { withBase } from '../../lib/paths.mjs';
 import { siteDescription, SITE_OVERVIEW_IMAGE_PATH } from '../../lib/seo.mjs';
@@ -32,8 +32,8 @@ const items = (ranking.items || [])
   .map((item) => ({ ...item, topic: byId.get(item.topic_id) }));
 const representativeTopic = items
   .map((item) => item.topic)
-  .find((topic) => coverPath(topic?.slug));
-const representativeCover = representativeTopic ? coverPath(representativeTopic.slug) : null;
+  .find((topic) => shareImagePath(topic?.slug));
+const representativeCover = representativeTopic ? shareImagePath(representativeTopic.slug) : null;
 ---
 
 <BaseLayout
@@ -75,12 +75,12 @@ const representativeCover = representativeTopic ? coverPath(representativeTopic.
                 零張圖 —— 同一種灰階條紋滾五十七次,掃不到任何落點。
                 圖的來源與清單頁的 TopicRow 完全一樣(同一個 Topic 的 cover),
                 所以不是新資產,只是這一頁沒有拿來用。前三列不 lazy(首屏)。 */}
-            {coverPath(topic.slug) && (
+            {(photo || coverPath(topic.slug)) && (
               <span class="rank-cover" aria-hidden="true">
                 <picture>
                   {thumb && <source srcset={withBase(thumb)} type="image/webp" />}
                   <img
-                    src={withBase(coverPath(topic.slug))}
+                    src={withBase(photo ? thumb : coverPath(topic.slug))}
                     alt=""
                     width="480"
                     height="270"

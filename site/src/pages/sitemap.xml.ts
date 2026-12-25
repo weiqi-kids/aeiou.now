@@ -1,5 +1,6 @@
 import { WINDOWS } from '../lib/config.mjs';
-import { coverPath, getGlobalRanking, getTopicBundle, listTopicIds, readJson } from '../lib/data.mjs';
+import { shareImagePath } from '../lib/photos.mjs';
+import { getGlobalRanking, getTopicBundle, listTopicIds, readJson } from '../lib/data.mjs';
 import { countryCellsFor } from '../lib/country-cells.mjs';
 import { isCountryPageIndexable, isRouteLimited } from '../lib/indexability.mjs';
 import { questionTopicCells } from '../lib/questions-data.mjs';
@@ -102,7 +103,7 @@ export function GET({ site }) {
   for (const topicId of listTopicIds()) {
     const { facts } = getTopicBundle(topicId);
     if (!facts?.slug) continue;
-    const cover = coverPath(facts.slug);
+    const cover = shareImagePath(facts.slug);
     add(`topic/${facts.slug}/`, {
       // lastmod 取 content_updated_at —— 由 export-data 依「facts + i18n 實際輸出內容」
       // 的 hash 決定:內容沒變沿用舊時間戳,變了才蓋新的。

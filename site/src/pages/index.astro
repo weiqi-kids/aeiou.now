@@ -36,11 +36,11 @@ import { t } from '../lib/i18n.mjs';
 import { withBase } from '../lib/paths.mjs';
 import { LOCALE, MARKET_COUNTRY } from '../lib/config.mjs';
 import { plainLabel, withoutArrow } from '../lib/plain-label.mjs';
-import { photoFor } from '../lib/photos.mjs';
+import { photoFor, shareImagePath } from '../lib/photos.mjs';
 import { holidayCellsFor } from '../lib/holidays.mjs';
 import { holidayLinksEnabled } from '../lib/seo-holdout.mjs';
 import { monthDay } from '../lib/format.mjs';
-import { recentTopics, topicsByHeat, countryName, questionsForDate, todayWorld, coverPath } from '../lib/data.mjs';
+import { recentTopics, topicsByHeat, countryName, questionsForDate, todayWorld } from '../lib/data.mjs';
 import { isPubliclyVisible } from '../lib/topic-status.mjs';
 import { fillTemplate, seoCopy, SITE_OVERVIEW_IMAGE_PATH } from '../lib/seo.mjs';
 
@@ -77,8 +77,8 @@ const rows = [...recent, ...remaining]
   .map((topic) => ({ topic, note: seasonNote(topic) }));
 const representativeTopic = rows
   .map(({ topic }) => topic)
-  .find((topic) => coverPath(topic?.slug));
-const representativeCover = representativeTopic ? coverPath(representativeTopic.slug) : null;
+  .find((topic) => shareImagePath(topic?.slug));
+const representativeCover = representativeTopic ? shareImagePath(representativeTopic.slug) : null;
 
 // 大圖主題 = 近期排序裡「有實拍照片」的前幾個;其餘留在索引,一個都不少。
 const FEATURE_COUNT = 5;

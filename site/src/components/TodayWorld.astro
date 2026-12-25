@@ -10,12 +10,12 @@
 // 放不放假取自年度假日表(holidayStatusOn),文字沿用 holidays.status_*;判不出來就不印。
 import { t } from '../lib/i18n.mjs';
 import { withBase } from '../lib/paths.mjs';
-import { countryName, coverHeroSources, coverPath } from '../lib/data.mjs';
+import { countryName } from '../lib/data.mjs';
 import { calendarDate } from '../lib/format.mjs';
 import { bigDate, countryLang } from '../lib/big-date.mjs';
 import { plainLabel } from '../lib/plain-label.mjs';
 import { holidayStatusOn } from '../lib/holidays.mjs';
-import { photoFor } from '../lib/photos.mjs';
+import { photoIn } from '../lib/photos.mjs';
 import Photo from './Photo.astro';
 
 interface Item {
@@ -62,10 +62,9 @@ if (lead) {
   lead.starts_on = [...count.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0][0];
 }
 // 照片拍的那一國必須就在這一組裡:兒童節的日本照片,不能放在中國六一兒童節那一組。
-const groupPhoto = (group) => photoFor(group.slug, 'home', group.places.map((p) => p.code));
+const groupPhoto = (group) => photoIn(group.slug, group.places.map((p) => p.code));
 
 const leadPhoto = lead ? groupPhoto(lead) : null;
-const leadCover = lead && !leadPhoto ? (coverHeroSources(lead.slug).w1200 || coverPath(lead.slug)) : null;
 const statusOf = (place) => {
   const status = holidayStatusOn(place.code, place.starts_on);
   return status ? t(`holidays.status_${status}`) : null;
@@ -85,11 +84,10 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
     </div>
   ) : (
     <Fragment>
-      <div class="tw-lead">
-        <div class="tw-photo">
-          {leadPhoto && <Photo photo={leadPhoto} eager sizes="(max-width: 1023px) 100vw, 58vw" />}
-          {leadCover && <img class="tw-cover" src={withBase(leadCover)} alt="" width="1200" height="675" fetchpriority="high" />}
-        </div>
+      <div class:list={['tw-lead', !leadPhoto && 'tw-lead--plain']}>
+        {leadPhoto && <div class="tw-photo">
+          <Photo photo={leadPhoto} eager sizes="(max-width: 1023px) 100vw, 58vw" />
+        </div>}
         <div class="tw-panel">
           <h2 class="tw-heading">{plainLabel(heading)}</h2>
           <p class="tw-day">
@@ -162,12 +160,6 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
     --photo-ratio: 4 / 3;
     position: relative;
     min-width: 0;
-  }
-  .tw-cover {
-    display: block;
-    inline-size: 100%;
-    block-size: 100%;
-    object-fit: cover;
   }
   .tw-photo :global(figcaption) {
     padding-inline: clamp(1rem, 4vw, 2.5rem);
@@ -400,6 +392,12 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
   @media (min-width: 1024px) {
     .tw-lead {
       grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+    }
+    .tw-lead--plain {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .tw-lead--plain .tw-panel {
+      padding-inline-start: max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem));
     }
     .tw-photo {
       --photo-h: 100%;
