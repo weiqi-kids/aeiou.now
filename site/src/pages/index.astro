@@ -130,6 +130,22 @@ function seasonNote(topic) {
     <h1>{t('home.h1').split(/(?<=[，、])/u).map((clause) => <span>{clause}</span>)}</h1>
     <p>{t('home.intro')}</p>
   </header>
+  {/* 量出「今天的世界」上面有多高(各語言的導覽與標題行數不同),讓第一個畫面剛好一個螢幕。
+      寫在這裡、緊接標題之後,第一次畫面出來前就量好,版面不會跳;沒有 JS 時用 CSS 的備援值。 */}
+  <script is:inline>
+    (function () {
+      var intro = document.querySelector('.home-intro');
+      var main = intro.parentElement;
+      function measure() {
+        // 手機的說明文字排到照片下面,只算標題;電腦算整塊
+        var box = getComputedStyle(intro).display === 'contents' ? intro.querySelector('h1') : intro;
+        main.style.setProperty('--fold-top', box.offsetTop + box.offsetHeight + 'px');
+      }
+      measure();
+      addEventListener('resize', measure);
+      if (document.fonts) document.fonts.ready.then(measure);
+    })();
+  </script>
 
   <TodayWorld countries={todayWorldCountries} heading={t('q.today_world_title')} />
 
@@ -421,6 +437,44 @@ function seasonNote(topic) {
     }
     .holidays ul {
       grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+  }
+
+  /* ── 第一個畫面(配合 TodayWorld.astro 的 .tw-fold) ── */
+  @media (max-width: 767.98px) and (min-height: 500px) {
+    /* 順序:標題 → 今天的世界 → 說明文字 → 其餘 */
+    :global(.main-wide:has(> .home-intro)) {
+      display: flex;
+      flex-direction: column;
+    }
+    :global(.main-wide:has(> .home-intro) > *) {
+      order: 4;
+    }
+    :global(.main-wide > .home-intro),
+    :global(.main-wide:has(> .home-intro) > .tw) {
+      display: contents;
+    }
+    .home-intro h1 {
+      order: 0;
+      padding: 0.5rem 1rem;
+      font-size: var(--text-lg);
+    }
+    :global(.main-wide:has(> .home-intro) .tw-lead) {
+      order: 1;
+    }
+    .home-intro p {
+      order: 2;
+      padding: 1rem 1rem 0;
+    }
+    :global(.main-wide:has(> .home-intro) .tw-next) {
+      order: 3;
+    }
+  }
+  @media (min-width: 1024px) and (min-height: 500px) {
+    .home-intro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      align-items: center;
+      padding-block: clamp(0.75rem, 2vh, 2rem);
     }
   }
 </style>

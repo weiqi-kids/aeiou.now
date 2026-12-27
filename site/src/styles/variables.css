@@ -70,6 +70,9 @@
   --text-2xl: clamp(2rem, 1.5rem + 2vw, 2.75rem);   /* 32→44px 頁面主標 */
   --text-3xl: clamp(2.75rem, 2rem + 3.5vw, 4.5rem); /* 44→72px Hero/裝飾大字 */
   --text-num: clamp(5.5rem, 3rem + 9vw, 11rem);     /* 88→176px 日期數字 */
+  --text-num-fold: clamp(4.5rem, 20vh, 11rem);      /* 首頁第一個畫面(電腦)的日期:跟螢幕高度走 */
+  --text-num-fold-m: clamp(4rem, 15vh, 11rem);      /* 同上,日期帶月份文字的語言(Jan 1、1 de jan.) */
+  --text-num-fold-s: clamp(3.5rem, 11vh, 9rem);     /* 同上,國家多的日子 */
 
   /* ── 字型（系統堆疊，不載外部字型） ──
    * 排序原則：拉丁字面先行（en/id/pt-BR 用系統 UI 字），CJK 與天城文靠逐字 fallback 接手，

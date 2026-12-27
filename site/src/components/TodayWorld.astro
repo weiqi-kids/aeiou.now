@@ -9,6 +9,7 @@
 //
 // 放不放假取自年度假日表(holidayStatusOn),文字沿用 holidays.status_*;判不出來就不印。
 import { t } from '../lib/i18n.mjs';
+import { LOCALE } from '../lib/config.mjs';
 import { withBase } from '../lib/paths.mjs';
 import { countryName } from '../lib/data.mjs';
 import { calendarDate } from '../lib/format.mjs';
@@ -17,6 +18,7 @@ import { plainLabel } from '../lib/plain-label.mjs';
 import { holidayStatusOn } from '../lib/holidays.mjs';
 import { photoIn } from '../lib/photos.mjs';
 import Photo from './Photo.astro';
+import PhotoCredit from './PhotoCredit.astro';
 
 interface Item {
   topic_id: string;
@@ -64,6 +66,12 @@ if (lead) {
 // 照片拍的那一國必須就在這一組裡:兒童節的日本照片,不能放在中國六一兒童節那一組。
 const groupPhoto = (group) => photoIn(group.slug, group.places.map((p) => p.code));
 
+// 手機第一個畫面放得下的國家數;其餘接在下面,不切半列。
+// 中文字短,兩欄放 4 國;其他語言(Public holiday、法定の休日…)一欄放 2 國。
+const isShort = ['zh-TW', 'zh-CN'].includes(LOCALE);
+const FOLD_PLACES = isShort ? 4 : 2;
+const firstPlaces = lead ? lead.places.slice(0, FOLD_PLACES) : [];
+const morePlaces = lead ? lead.places.slice(FOLD_PLACES) : [];
 const leadPhoto = lead ? groupPhoto(lead) : null;
 const statusOf = (place) => {
   const status = holidayStatusOn(place.code, place.starts_on);
@@ -84,18 +92,38 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
     </div>
   ) : (
     <Fragment>
-      <div class:list={['tw-lead', !leadPhoto && 'tw-lead--plain']}>
-        {leadPhoto && <div class="tw-photo">
-          <Photo photo={leadPhoto} eager sizes="(max-width: 1023px) 100vw, 58vw" />
-        </div>}
-        <div class="tw-panel">
-          <h2 class="tw-heading">{plainLabel(heading)}</h2>
-          <p class="tw-day">
-            <time class="tw-num" datetime={lead.starts_on}>{bigDate(lead.starts_on)}</time>
-            <span class="tw-topic">{lead.title} <span class="tw-full">{calendarDate(lead.starts_on)}</span></span>
-          </p>
+      {/* 首頁第一個畫面(2026-12-27 用戶同意):.tw-fold = 照片+日期+前幾國,手機剛好收在一個螢幕;
+          第 5 國以後(.tw-more)與照片標示(.tw-credit)接在正下方,電腦則一起排在右欄/照片下。 */}
+      <div class:list={['tw-lead', !leadPhoto && 'tw-lead--plain', morePlaces.length > 0 && 'tw-lead--more', lead.places.length > 4 && 'tw-lead--many', isShort && 'tw-lead--short']}>
+        <div class="tw-fold">
+          {leadPhoto && <div class="tw-photo">
+            <Photo photo={leadPhoto} eager caption={false} sizes="(max-width: 1023px) 100vw, 58vw" />
+          </div>}
+          <div class="tw-panel">
+            <h2 class="tw-heading">{plainLabel(heading)}</h2>
+            <p class="tw-day">
+              <time class="tw-num" datetime={lead.starts_on}>{bigDate(lead.starts_on)}</time>
+              <span class="tw-topic">{lead.title} <span class="tw-full">{calendarDate(lead.starts_on)}</span></span>
+            </p>
+            <ul class="tw-places">
+              {firstPlaces.map((place) => (
+                <li>
+                  <a href={withBase(`topic/${place.slug}/`)} data-topic-slug={place.slug}>
+                    <span class="tw-country">{countryName(place.code)}</span>
+                    <span class="tw-name" lang={place.local_name ? countryLang(place.code) : undefined}>{place.local_name || place.title}</span>
+                    {statusOf(place) && (
+                      <span class:list={['tw-status', isOff(place) && 'is-off']}>{statusOf(place)}</span>
+                    )}
+                    {(place.starts_on !== lead.starts_on || place.ends_on) && <span class="tw-date">{span(place)}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        {morePlaces.length > 0 && <div class="tw-more">
           <ul class="tw-places">
-            {lead.places.map((place) => (
+            {morePlaces.map((place) => (
               <li>
                 <a href={withBase(`topic/${place.slug}/`)} data-topic-slug={place.slug}>
                   <span class="tw-country">{countryName(place.code)}</span>
@@ -108,7 +136,8 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
               </li>
             ))}
           </ul>
-        </div>
+        </div>}
+        {leadPhoto && <p class="tw-credit"><PhotoCredit photo={leadPhoto} /></p>}
       </div>
 
       {next.length > 0 && (
@@ -156,14 +185,32 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
   .tw-lead {
     display: grid;
   }
+  .tw-fold {
+    display: contents;
+  }
   .tw-photo {
     --photo-ratio: 4 / 3;
+    order: 1;
     position: relative;
     min-width: 0;
   }
-  .tw-photo :global(figcaption) {
-    padding-inline: clamp(1rem, 4vw, 2.5rem);
-    margin-block: 0.4rem;
+  .tw-credit {
+    order: 2;
+    margin: 0;
+    padding: 0.4rem clamp(1rem, 4vw, 2.5rem);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+    color: var(--color-ink-muted);
+    overflow-wrap: anywhere;
+  }
+  .tw-panel {
+    order: 3;
+  }
+  .tw-more {
+    order: 4;
+    background: var(--color-signal);
+    color: var(--color-text);
+    padding: 0 clamp(1rem, 4vw, 2.5rem) 0.75rem;
   }
   .tw-panel {
     background: var(--color-signal);
@@ -215,6 +262,9 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
   }
   .tw-places {
     margin-block-start: 0.75rem;
+  }
+  .tw-more .tw-places {
+    margin-block-start: 0;
   }
   .tw-places li {
     border-block-start: 0.0625rem solid var(--color-signal-deep);
@@ -390,39 +440,51 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
     }
   }
   @media (min-width: 1024px) {
+    /* 左:照片+標示;右:日期+國家清單(超過 4 國的接在同一欄) */
     .tw-lead {
-      grid-template-columns: minmax(0, 58fr) minmax(0, 42fr);
+      grid-template: 'photo panel' minmax(0, 1fr) 'photo more' auto 'credit more' auto / minmax(0, 58fr) minmax(0, 42fr);
     }
-    .tw-lead--plain {
-      grid-template-columns: minmax(0, 1fr);
+    .tw-lead:not(.tw-lead--more) {
+      grid-template: 'photo panel' minmax(0, 1fr) 'credit panel' auto / minmax(0, 58fr) minmax(0, 42fr);
     }
-    .tw-lead--plain .tw-panel {
+    .tw-lead.tw-lead--plain {
+      grid-template: 'panel' auto 'more' auto / minmax(0, 1fr);
+    }
+    .tw-lead--plain :is(.tw-panel, .tw-more) {
       padding-inline-start: max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem));
     }
+    /* 照片高度跟右邊那一塊走,不自己撐高 */
     .tw-photo {
       --photo-h: 100%;
       --photo-ratio: auto;
+      grid-area: photo;
       background: var(--color-signal);
     }
     .tw-photo :global(.photo) {
-      display: grid;
-      grid-template-rows: minmax(0, 1fr) auto;
-      block-size: 100%;
+      position: absolute;
+      inset: 0;
     }
-    /* 照片高度跟右邊那一塊走,不自己撐高 */
     .tw-photo :global(.photo img) {
-      min-block-size: 0;
-      block-size: 0;
-      min-height: 100%;
+      object-position: 50% 45%;
     }
-    .tw-photo :global(figcaption) {
-      background: var(--color-white);
-      margin: 0;
-      padding: 0.5rem 1rem 0 max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem));
+    .tw-credit {
+      grid-area: credit;
+      padding: 0.5rem 1rem 0.3rem max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem));
     }
     .tw-panel {
+      grid-area: panel;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       padding: 1.5rem max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem)) 1.25rem clamp(1.5rem, 3vw, 3rem);
-      margin-block-end: 2.1rem;
+    }
+    .tw-lead--more .tw-panel {
+      justify-content: flex-end;
+      padding-block-end: 0;
+    }
+    .tw-more {
+      grid-area: more;
+      padding: 0 max(2.5rem, calc((100vw - 85rem) / 2 + 2.5rem)) 1.25rem clamp(1.5rem, 3vw, 3rem);
     }
     .tw-item--small:not(.tw-item--plain) {
       grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
@@ -442,6 +504,163 @@ const isOff = (place) => ['statutory', 'discretionary'].includes(holidayStatusOn
     }
     .tw-places .tw-date {
       grid-column: 2 / -1;
+    }
+  }
+
+  /* ── 第一個畫面剛好一個螢幕高。--fold-top = 這一區上面的高度(頁首+標題),由 pages/index.astro 量出;
+        螢幕矮於 500px(手機橫放)不套,照原本排版往下捲 ── */
+  @media (max-width: 767.98px) and (min-height: 500px) {
+    .tw-fold {
+      display: grid;
+      grid-template-rows: minmax(6.4rem, 1fr) auto;
+      min-height: calc(100vh - var(--fold-top, 12.6rem));
+      min-height: calc(100svh - var(--fold-top, 12.6rem));
+    }
+    .tw-lead--plain .tw-fold {
+      display: block;
+      min-height: 0;
+    }
+    .tw-photo {
+      --photo-h: 100%;
+      --photo-ratio: auto;
+    }
+    .tw-photo :global(.photo) {
+      position: absolute;
+      inset: 0;
+    }
+    .tw-photo :global(.photo img) {
+      object-position: 50% 14%;
+    }
+    .tw-more {
+      order: 2;
+    }
+    .tw-credit {
+      order: 3;
+      padding-block-start: 0.9rem;
+    }
+    .tw-panel {
+      padding-block: 0.45rem 0.4rem;
+    }
+    .tw-heading {
+      line-height: 1.2;
+    }
+    .tw-num {
+      font-size: var(--text-3xl);
+      line-height: 0.9;
+    }
+    .tw-num:lang(hi) {
+      line-height: 1.2;
+    }
+    .tw-topic {
+      font-size: var(--text-base);
+    }
+    .tw-full {
+      display: inline-block;
+    }
+    /* 國名與放不放假一行,當地名稱一行;中文排兩欄 */
+    .tw-places {
+      margin-block-start: 0.15rem;
+    }
+    .tw-lead--short .tw-places {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: 1rem;
+    }
+    .tw-places a {
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: 0 0.6rem;
+      padding-block: 0.15rem;
+    }
+    .tw-places :is(.tw-country, .tw-status, .tw-date) {
+      line-height: 1.25;
+    }
+    .tw-places .tw-country {
+      grid-area: 1 / 1;
+    }
+    .tw-places .tw-status {
+      grid-area: 1 / 2;
+    }
+    .tw-places .tw-name {
+      grid-area: 2 / 1 / auto / -1;
+      font-size: var(--text-xs);
+      line-height: 1.2;
+    }
+    .tw-places .tw-date {
+      grid-area: 3 / 1 / auto / -1;
+    }
+  }
+  @media (min-width: 1024px) and (min-height: 500px) {
+    .tw-lead {
+      min-height: calc(100vh - var(--fold-top, 12rem));
+      min-height: calc(100svh - var(--fold-top, 12rem));
+    }
+    .tw-lead--plain {
+      min-height: 0;
+    }
+    .tw-panel {
+      gap: clamp(0rem, 1.6vh, 1.5rem);
+      padding-block: clamp(0.75rem, 2.2vh, 2rem);
+    }
+    .tw-more {
+      padding-block-end: clamp(0.75rem, 3vh, 6rem);
+    }
+    .tw-lead--many .tw-more {
+      padding-block-end: clamp(0.75rem, 2.2vh, 2rem);
+    }
+    .tw-num {
+      font-size: var(--text-num-fold);
+    }
+    .tw-lead:not(.tw-lead--short) .tw-num {
+      font-size: var(--text-num-fold-m);
+    }
+    .tw-lead.tw-lead--many .tw-num {
+      font-size: var(--text-num-fold-s);
+    }
+    .tw-panel .tw-places {
+      margin-block-start: 0.4rem;
+    }
+    .tw-places a {
+      padding-block: clamp(0.1rem, 0.7vh, 0.8rem);
+    }
+    .tw-places .tw-name {
+      font-size: var(--text-base);
+    }
+  }
+  /* 筆電碰到很多國同一天:收緊列高,讓整份清單留在第一個畫面 */
+  @media (min-width: 1024px) and (min-height: 500px) and (max-height: 799.98px) {
+    .tw-lead--many :is(.tw-panel, .tw-more) {
+      gap: 0;
+      padding-inline-start: 1.5rem;
+    }
+    .tw-lead--many .tw-panel {
+      padding-block-start: 0.5rem;
+    }
+    .tw-lead--many .tw-more {
+      padding-block-end: 0.4rem;
+    }
+    .tw-lead--many .tw-day {
+      flex-wrap: nowrap;
+    }
+    .tw-lead.tw-lead--many .tw-num {
+      font-size: var(--text-3xl);
+      line-height: 0.9;
+    }
+    .tw-lead--many .tw-topic {
+      font-size: var(--text-lg);
+    }
+    .tw-lead--many .tw-places a {
+      padding-block: 0.15rem;
+      column-gap: 0.5rem;
+    }
+    .tw-lead--many .tw-places .tw-name {
+      font-size: var(--text-sm);
+      line-height: 1.2;
+    }
+    .tw-lead--many .tw-places :is(.tw-country, .tw-status, .tw-date) {
+      line-height: 1.2;
+    }
+    .tw-lead--many:not(.tw-lead--short) .tw-places a {
+      grid-template-columns: 8.5rem minmax(min-content, 1fr) minmax(0, auto);
     }
   }
 </style>
