@@ -1,6 +1,7 @@
 {
   "country_code": "BR",
   "source_urls": [
+    "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027",
     "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
     "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
     "https://legis.senado.leg.br/norma/542212",
@@ -10,6 +11,7 @@
     "https://legis.senado.leg.br/norma/550969",
     "https://legis.senado.leg.br/norma/549988"
   ],
+  "notes": "2027 年依 Portaria MGI nº 10.334（2026-12-28，DOU 2026-12-29）逐日核對。該令另列 1 月 4 日（總統就職準備，限巴西利亞 Esplanada dos Ministérios 的聯邦機關）與 1 月 5 日（總統就職，限巴西利亞的聯邦機關）兩個 ponto facultativo：只適用首都的聯邦單位，母表沒有地區限定的欄位，列入會被算成全國連假，故不收。公務員日名目 10 月 28 日，2027 年移到 11 月 1 日放；2026 年由 Portaria MGI nº 8.821（2026-10-26）改到 10 月 30 日。",
   "holidays": [
     {
       "key": "confraternizacao-universal",
@@ -42,7 +44,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -69,12 +72,13 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
-        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos"
+        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -101,12 +105,13 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
-        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos"
+        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -134,12 +139,13 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
-        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos"
+        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -172,7 +178,8 @@
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
-        "https://legis.senado.leg.br/norma/550969"
+        "https://legis.senado.leg.br/norma/550969",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -199,7 +206,7 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
@@ -238,7 +245,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -272,7 +280,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -299,12 +308,44 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
-        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos"
+        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
+      ]
+    },
+    {
+      "key": "ponto-facultativo-28-de-maio",
+      "name": {
+        "zh-TW": "彈性放假日（無官方名稱）",
+        "en": "Optional holiday (no official name)",
+        "ja": "臨時休務日（名称なし）",
+        "zh-CN": "弹性放假日（无官方名称）",
+        "hi": "वैकल्पिक अवकाश (नाम रहित)",
+        "id": "Hari libur opsional (tanpa nama resmi)",
+        "pt-BR": "Ponto facultativo (sem denominação)"
+      },
+      "status": "discretionary",
+      "dates": {
+        "2026": null,
+        "2027": "2027-05-28",
+        "2028": null
+      },
+      "ends_on": {
+        "2026": null,
+        "2027": null,
+        "2028": null
+      },
+      "date_status": {
+        "2026": "confirmed",
+        "2027": "confirmed",
+        "2028": "estimated"
+      },
+      "source_urls": [
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -331,7 +372,7 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
@@ -370,7 +411,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -403,7 +445,8 @@
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
-        "https://legis.senado.leg.br/norma/548678"
+        "https://legis.senado.leg.br/norma/548678",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -419,6 +462,11 @@
       },
       "status": "discretionary",
       "dates": {
+        "2026": "2026-10-30",
+        "2027": "2027-11-01",
+        "2028": "2028-10-28"
+      },
+      "nominal_dates": {
         "2026": "2026-10-28",
         "2027": "2027-10-28",
         "2028": "2028-10-28"
@@ -430,13 +478,14 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
-        "https://legis.senado.leg.br/norma/549988"
+        "https://legis.senado.leg.br/norma/549988",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -470,7 +519,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -504,7 +554,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -537,7 +588,8 @@
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
-        "https://legis.senado.leg.br/norma/38009421"
+        "https://legis.senado.leg.br/norma/38009421",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -565,12 +617,13 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
-        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos"
+        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -604,7 +657,8 @@
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
         "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
         "https://legis.senado.leg.br/norma/542212",
-        "https://legis.senado.leg.br/norma/552483"
+        "https://legis.senado.leg.br/norma/552483",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     },
     {
@@ -632,12 +686,13 @@
       },
       "date_status": {
         "2026": "confirmed",
-        "2027": "estimated",
+        "2027": "confirmed",
         "2028": "estimated"
       },
       "source_urls": [
         "https://legis.sigepe.gov.br/sigepe-bgp-ws-legis/legis-service/download/?id=0026440285-ALPDF%2F2025",
-        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos"
+        "https://www.gov.br/mre/pt-br/eresp/feriados-e-pontos-facultativos",
+        "https://www.gov.br/gestao/pt-br/assuntos/noticias/2026/dezembro/confira-o-calendario-oficial-de-feriados-nacionais-e-pontos-facultativos-em-2027"
       ]
     }
   ]
