@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { isTrendTopic } from "./lib/topics.mjs";
 import { CANONICAL_CATEGORIES, isCanonicalCategory } from "./lib/topics.mjs";
+import { occurrenceYearGaps, readLateMatcher } from "./lib/late-announcement.mjs";
 import { describeEventGap, marketsWithoutActiveEvents } from "./lib/local-event-coverage.mjs";
 
 const ROOT = process.cwd().endsWith('/site') ? join(process.cwd(), '..') : process.cwd();
@@ -63,6 +64,8 @@ for (const [locale, rows] of indexes) {
 }
 
 const currentYear = new Date().getUTCFullYear();
+const isLate = readLateMatcher(join(CONTENT, 'observance-occurrences.json'));
+const lateSkipped = [];
 let observanceCount = 0;
 let regionalNoteCount = 0;
 for (const topic of activeTopics) {
@@ -88,8 +91,9 @@ for (const topic of activeTopics) {
     const label = `${topic.slug}/${observance.country_code}/${observance.observance_key}`;
     if (!CONTENT_COUNTRY_CODES.has(observance.country_code)) fail(`${label}: country_code 無效`);
     if (!Array.isArray(observance.source_urls) || !observance.source_urls.length || !observance.source_urls.every(isHttp)) fail(`${label}: 缺來源`);
-    const years = new Set((observance.occurrences || []).map((row) => row.occurrence_year));
-    for (const year of [currentYear, currentYear + 1]) if (!years.has(year)) fail(`${label}: 缺 ${year} occurrence`);
+    const gaps = occurrenceYearGaps({ label, occurrences: observance.occurrences, currentYear, isLate });
+    for (const year of gaps.missing) fail(`${label}: 缺 ${year} occurrence`);
+    for (const year of gaps.late) lateSkipped.push(`${label} (${year})`);
     for (const locale of LOCALES) {
       if (!nonEmpty(i18n.observances?.[observance.observance_id]?.[locale])) fail(`${label}: 缺 customs ${locale}`);
     }
@@ -166,6 +170,7 @@ for (const market of markets) {
 // 某市場沒有尚未結束的活動 → 只降級該市場(活動區塊不出)＋逐市場指名警示,不擋其他市場。
 // 判準與 Slack 出口見 scripts/lib/local-event-coverage.mjs、scripts/watchdog.mjs(local-event-gap)。
 const eventGaps = sample ? marketsWithoutActiveEvents(sample, process.env.AEIOU_TODAY || undefined) : [];
+if (lateSkipped.length) console.log(`⚠ 後公告豁免 ${lateSkipped.length} 筆(公告出來就要補):${lateSkipped.join('、')}`);
 for (const gap of eventGaps) console.log(`⚠ 活動降級:${describeEventGap(gap)}`);
 for (const [label, urls, kind] of [
   ['managed place', sample?.managed_place_source_urls || [], 'place'],

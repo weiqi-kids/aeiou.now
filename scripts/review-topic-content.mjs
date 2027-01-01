@@ -8,6 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SQL_PUBLICLY_VISIBLE, isManualTopic } from "./lib/topics.mjs";
+import { occurrenceYearGaps, readLateMatcher } from "./lib/late-announcement.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DB_PATH = join(ROOT, 'db', 'aeiou.sqlite');
@@ -115,6 +116,8 @@ for (const occurrence of occurrenceRows) {
   occurrenceByObservance.get(occurrence.observance_id).push(occurrence);
 }
 const currentYear = new Date().getUTCFullYear();
+const isLate = readLateMatcher(join(ROOT, 'content', 'observance-occurrences.json'));
+const slugByTopicId = new Map(activeTopics.map((topic) => [topic.topic_id, topic.slug]));
 const obsByTopic = new Map();
 for (const obs of obsRows) {
   if (!activeTopicIds.has(obs.topic_id)) continue;
@@ -130,10 +133,9 @@ for (const obs of obsRows) {
     if (!source?.url) fail(`observance ${obs.observance_id}:找不到來源 ${id}`);
   }
   const occurrences = occurrenceByObservance.get(obs.observance_id) || [];
-  for (const year of [currentYear, currentYear + 1]) {
-    if (!occurrences.some((occurrence) => occurrence.occurrence_year === year)) {
-      fail(`observance ${obs.observance_id}:缺 ${year} 年 occurrence`);
-    }
+  const label = `${slugByTopicId.get(obs.topic_id)}/${obs.country_code}/${obs.observance_key}`;
+  for (const year of occurrenceYearGaps({ label, occurrences, currentYear, isLate }).missing) {
+    fail(`observance ${obs.observance_id}:缺 ${year} 年 occurrence`);
   }
   for (const occurrence of occurrences) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(occurrence.starts_on)) fail(`occurrence ${occurrence.occurrence_id}:starts_on 格式錯誤`);

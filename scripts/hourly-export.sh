@@ -172,6 +172,13 @@ if ! "$NODE_BIN" "$REPO/scripts/check-content-depth.mjs"; then
   exit 1
 fi
 
+# 心跳(2027-01-01):匯出與守門都過了才寫,每 6 小時最多改一次;主站 /health.json 靠它。
+# **不 fail-closed**:寫不出來只會讓看板顯示「太久沒成功」。
+log "export-heartbeat.mjs ..."
+if ! "$NODE_BIN" "$REPO/scripts/export-heartbeat.mjs"; then
+  log "WARN: export-heartbeat 失敗(不中斷 export)"
+fi
+
 # 草案 §31/§32 的 Job 15(Content Quality Check)與 Job 16(Duplicate Check)。
 # **不是閘門** —— 擋發布的是上面那幾支 check-*;這一支負責把判定**留下來**,
 # 讓「哪些 Topic 一直在 needs-review」變成查得到的問題,而不是每次重跑全部閘門才知道。

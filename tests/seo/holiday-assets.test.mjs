@@ -110,7 +110,9 @@ test('holiday ICS DTSTAMP comes from the event date, not from the clock', () => 
     Date.now = originalNow;
   }
   assert.match(first, /DTSTAMP:20270101T000000Z/);
-  assert.doesNotMatch(first, new RegExp(`DTSTAMP:${new Date().toISOString().slice(0, 10).replaceAll('-', '')}`));
+  // 逐筆對 DTSTART,不拿「今天」比:事件日剛好是今天(1/1 元旦)時兩者本來就相等(2027-01-01 誤擋 CI)。
+  const dates = (name) => [...first.matchAll(new RegExp(`${name}:(\\d{8})`, 'g'))].map((m) => m[1]);
+  assert.deepEqual(dates('DTSTAMP'), dates('DTSTART;VALUE=DATE'));
 });
 
 test('rolling feed merges years with the same UIDs as the annual files and no duplicates', () => {

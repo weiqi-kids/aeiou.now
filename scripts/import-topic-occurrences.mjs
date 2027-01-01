@@ -9,6 +9,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { lateMatcher, occurrenceYearGaps } from './lib/late-announcement.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DB_PATH = process.env.AEIOU_DB_PATH || join(ROOT, 'db', 'aeiou.sqlite'); // 暫存庫見 scripts/topic-gate.mjs
@@ -149,23 +150,16 @@ for (const key of byKey.keys()) {
 // 豁免只對**下一年度**生效,當年度照樣強制:那時候公告一定已經出來了。
 // 清冊在 content/observance-occurrences.json 的 late_announcement(整類 + 逐筆兩種)。
 // 豁免不是免死金牌:公告出來就要補,`extend-occurrences.mjs` 每次都會把它們列出來。
-const lateSpec = input.late_announcement || {};
-const lateCalendars = new Set(Array.isArray(lateSpec.calendars) ? lateSpec.calendars : []);
-const lateKeys = new Set(Object.keys(lateSpec.keys || {}));
+// 判準在 lib/late-announcement.mjs,與另外兩支守門共用。
+const isLate = lateMatcher(input.late_announcement);
 const observanceLabel = (key) => key.replaceAll('\u0000', '/');
-const isLate = (key) => {
-  if (lateKeys.has(observanceLabel(key))) return true;
-  const sample = normalized.find((item) => item.key === key);
-  return sample ? lateCalendars.has(sample.row.calendar_system) : false;
-};
 const lateSkipped = [];
-for (const [key, observance] of byKey.entries()) {
-  const years = new Set(normalized.filter((item) => item.key === key).map((item) => item.row.occurrence_year));
-  for (const year of [currentYear, currentYear + 1]) {
-    if (years.has(year)) continue;
-    if (year > currentYear && isLate(key)) { lateSkipped.push(`${observanceLabel(key)} (${year})`); continue; }
-    errors.push(`active observance 缺 ${year} 年 occurrence: ${observanceLabel(key)}`);
-  }
+for (const key of byKey.keys()) {
+  const label = observanceLabel(key);
+  const occurrences = normalized.filter((item) => item.key === key).map((item) => item.row);
+  const gaps = occurrenceYearGaps({ label, occurrences, currentYear, isLate });
+  for (const year of gaps.late) lateSkipped.push(`${label} (${year})`);
+  for (const year of gaps.missing) errors.push(`active observance 缺 ${year} 年 occurrence: ${label}`);
 }
 if (lateSkipped.length > 0) {
   console.log(`後公告豁免 ${lateSkipped.length} 筆(公告出來就要補):${lateSkipped.slice(0, 6).join('、')}`
